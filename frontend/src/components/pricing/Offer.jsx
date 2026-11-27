@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Lock } from "lucide-react";
+import { Gift, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -63,6 +63,11 @@ export function ChristmasOffer({ onChoose, testPrefix = "pricing" }) {
           </Link>
         ))}
       </div>
+      <p className="mt-4 text-center">
+        <Link to="/offrir" className="inline-flex items-center gap-1.5 text-terracotta font-bold underline underline-offset-4 hover:text-terracotta-dark min-h-[44px]" data-testid={`${testPrefix}-noel-gift-link`}>
+          <Gift className="w-4 h-4" /> Offrir à un proche
+        </Link>
+      </p>
     </section>
   );
 }
