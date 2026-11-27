@@ -3,11 +3,9 @@ import math
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw
-from make_ad_20261127 import OUT, font, logo, NAVY, TERRA, GOLD, CREAM, GREEN
+from make_daily_ads import ROOT, DAYS, font, logo, NAVY, TERRA, GOLD, CREAM, GREEN
 
 W, H, FPS = 1080, 1920, 30
-Q = Image.open(OUT / "story-question.png").convert("RGB")
-R = Image.open(OUT / "story-reponse.png").convert("RGB")
 BLANK = Image.new("RGB", (W, H), CREAM)
 
 
@@ -38,7 +36,7 @@ def countdown(base, remaining, frac):
     return im
 
 
-def frame(t):
+def frame(t, Q, R, good_row):
     if t < 0.8:
         return Image.blend(BLANK, Q, t / 0.8)
     if t < 1.3:
@@ -54,7 +52,7 @@ def frame(t):
         pulse = (math.sin((t - 6.6) * 6) + 1) / 2
         d = ImageDraw.Draw(im)
         # halo autour de la bonne réponse (ligne B)
-        y0 = 1350
+        y0 = 1230 + good_row * 120
         d.rounded_rectangle((52, y0 - 8, W - 52, y0 + 108), radius=58, outline=GOLD, width=int(4 + 6 * pulse))
         return im
     if t < 10.9:
@@ -62,19 +60,24 @@ def frame(t):
     return end_card(t - 10.9)
 
 
-def main():
-    out = OUT / "story-anime.mp4"
+def make(day):
+    Q = Image.open(ROOT / day / "story-question.png").convert("RGB")
+    R = Image.open(ROOT / day / "story-reponse.png").convert("RGB")
+    good_row = "ABCD".index(DAYS[day]["good"])
+    out = ROOT / day / "story-anime.mp4"
     total = 14.0
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(FPS), "-i", "-", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-shortest",
                           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "22",
                           "-c:a", "aac", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     for i in range(int(total * FPS)):
-        p.stdin.write(frame(i / FPS).tobytes())
+        p.stdin.write(frame(i / FPS, Q, R, good_row).tobytes())
     p.stdin.close()
     p.wait()
     print(out, out.stat().st_size)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    for day in sys.argv[1:] or DAYS:
+        make(day)
