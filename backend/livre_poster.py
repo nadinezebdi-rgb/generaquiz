@@ -15,8 +15,15 @@ NAVY, TERRA, CREAM, GOLD = HexColor("#1E3A5F"), HexColor("#D9734F"), HexColor("#
 URL = "https://generaquiz.fr"
 
 
+@lru_cache(maxsize=4)
+def _jpeg(name: str) -> bytes:
+    out = io.BytesIO()
+    Image.open(BRAND / name).convert("RGB").save(out, "JPEG", quality=85)
+    return out.getvalue()
+
+
 def _img(name: str) -> ImageReader:
-    return ImageReader(Image.open(BRAND / name).convert("RGB"))
+    return ImageReader(io.BytesIO(_jpeg(name)))
 
 
 def _rounded_image(c, img, x, y, size, border):
@@ -45,7 +52,7 @@ def _persona(c, img, cx, top, name, lines, border, bubble):
     c.drawCentredString(cx, top - size - 68, lines[1])
 
 
-def _cover(c, x, top, width):
+def _cover(c, x, top, width, name):
     height = width * 1264 / 848
     y = top - height
     c.setFillColor(HexColor("#0F2340"))
@@ -56,11 +63,15 @@ def _cover(c, x, top, width):
     c.setFont("Times-Bold", 27)
     c.drawCentredString(cx, top - 50, "Mon livre")
     c.drawCentredString(cx, top - 77, "de vie,")
+    size = 18
+    while size > 10 and c.stringWidth(name, "Times-BoldItalic", size) > width - 30:
+        size -= 1
+    band = max(140, c.stringWidth(name, "Times-BoldItalic", size) + 24)
     c.setFillColor(HexColor("#9E2F2F"))
-    c.roundRect(cx - 70, top - 120, 140, 30, 6, stroke=0, fill=1)
+    c.roundRect(cx - band / 2, top - 120, band, 30, 6, stroke=0, fill=1)
     c.setFillColor(GOLD)
-    c.setFont("Times-BoldItalic", 18)
-    c.drawCentredString(cx, top - 111, "Jean-Jacques")
+    c.setFont("Times-BoldItalic", size)
+    c.drawCentredString(cx, top - 111, name)
     c.setFillColor(CREAM)
     c.setFont("Times-Italic", 10)
     c.drawCentredString(cx, y + 10, "Mes souvenirs, notre histoire.")
@@ -83,8 +94,8 @@ def _step(c, x, top, n, title, lines, color):
         c.drawString(x + 18, top - 58 - i * 16, line)
 
 
-@lru_cache(maxsize=1)
-def poster_pdf() -> bytes:
+@lru_cache(maxsize=16)
+def poster_pdf(name: str = "Jean-Jacques") -> bytes:
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
     c.setTitle("GénéraQuiz — Votre Livre de Vie")
@@ -131,7 +142,7 @@ def poster_pdf() -> bytes:
 
     # Suzanne · livre · Pierre
     _persona(c, "suzanne.webp", 106, h - 318, "Suzanne", ["« Je raconte", "mes souvenirs. »"], "#E9967A", "#F9CDB8")
-    _cover(c, (w - 178) / 2, h - 290, 178)
+    _cover(c, (w - 178) / 2, h - 290, 178, name)
     _persona(c, "pierre.webp", w - 106, h - 318, "Pierre", ["« Je les partage", "en famille. »"], "#A9CF8A", "#D6E8B8")
 
     # 3 étapes

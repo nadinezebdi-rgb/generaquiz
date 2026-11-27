@@ -2013,3 +2013,4 @@ Les routes `/bulk/*` étaient interceptées par `/{qid}/approve|flag|apply-corre
 - Illustrations neuves dans backend/static/livre_brand/
 - 2026-11-27 : illustration chapitre « Mes origines » + affiche A4 imprimable (GET /api/livre/affiche.pdf, livre_poster.py, bouton dans LivreHero) ; publication lancée
 - 2026-11-27 : section Offrir retirée de /app/pricing ; carte Noël (image) + lien « Offrir à un proche » ; Famille = 1 bénéficiaire + 2 proches pour les nouveaux achats (MAX_PROCHES=2, anciens abonnés conservent leur capacité) ; CGV mises à jour
+- 2026-11-27 : affiche au prénom (GET /api/livre/affiche.pdf?prenom=, champ dans LivreHero) ; e-mail J-30 fin de carte de Noël (send_noel_expiry_reminders, appelé par le job quotidien 10:15)

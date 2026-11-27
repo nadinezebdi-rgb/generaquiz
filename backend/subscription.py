@@ -262,7 +262,35 @@ async def send_renewal_reminders() -> dict:
             await db.users.update_one({"_id": u["_id"]}, {"$set": {"renewal_reminder_sent_for": u["plan_renews_at"]}})
             sent += 1
     logger.info(f"[subscription] rappels J-30 envoyés : {sent}")
-    return {"sent": sent}
+    return {"sent": sent, "noel_expiry": await send_noel_expiry_reminders(now)}
+
+
+def noel_expiry_email(user: dict, ends_at: datetime) -> tuple[str, str]:
+    body = (f"<p>Bonjour {user.get('name') or ''},</p>"
+            f"<p>Votre carte de Noël GénéraQuiz se termine le <strong>{fr_date(ends_at)}</strong>, dans 30 jours.</p>"
+            f"<p>Rien ne sera prélevé automatiquement. Pour continuer à jouer et à écrire votre Livre de Vie, "
+            f"choisissez simplement une formule mensuelle ou annuelle :</p>"
+            f"<p><a href='{FRONTEND_URL}/app/pricing' style='background:#E07A5F;color:#fff;padding:12px 24px;border-radius:999px;"
+            f"text-decoration:none;font-weight:bold'>Voir les formules</a></p>"
+            f"<p>Vos souvenirs et votre progression restent conservés.</p>")
+    return f"Votre carte GénéraQuiz se termine le {fr_date(ends_at)}", _mail("Encore 30 jours de jeux", body)
+
+
+async def send_noel_expiry_reminders(now: datetime) -> int:
+    """Rappel 30 jours avant la fin d'une carte de Noël (paiement unique, sans renouvellement)."""
+    noel_ids = [pid for pid, p in PACKAGES.items() if p.get("promo")]
+    sent = 0
+    async for u in db.users.find({
+        "plan_package_id": {"$in": noel_ids}, "plan_auto_renew": {"$ne": True},
+        "plan_expires_at": {"$gte": (now + timedelta(days=30)).isoformat(), "$lt": (now + timedelta(days=31)).isoformat()},
+    }):
+        if u.get("noel_expiry_reminder_sent_for") == u["plan_expires_at"]:
+            continue
+        if await _send(u["email"], *noel_expiry_email(u, datetime.fromisoformat(u["plan_expires_at"]))):
+            await db.users.update_one({"_id": u["_id"]}, {"$set": {"noel_expiry_reminder_sent_for": u["plan_expires_at"]}})
+            sent += 1
+    logger.info(f"[subscription] rappels fin de carte de Noël envoyés : {sent}")
+    return sent
 
 
 def _period_end(sub) -> int | None:

@@ -1,6 +1,28 @@
+import { useState } from "react";
 import { Printer } from "lucide-react";
 
 const BRAND = `${process.env.REACT_APP_BACKEND_URL}/api/static/livre_brand`;
+
+function PosterDownload({ defaultName }) {
+  const [prenom, setPrenom] = useState(defaultName === "Vous" ? "" : defaultName);
+  const href = `${process.env.REACT_APP_BACKEND_URL}/api/livre/affiche.pdf?prenom=${encodeURIComponent(prenom.trim())}`;
+  return (
+    <div className="mt-6 flex flex-col sm:flex-row sm:items-end gap-3" data-testid="livre-poster">
+      <label className="flex flex-col gap-1 text-navy font-semibold">
+        Prénom sur la couverture de l&apos;affiche
+        <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={24} placeholder="Jean-Jacques"
+          className="bg-white border-2 border-cream-dark rounded-full px-4 py-2.5 min-h-[48px] text-base focus:outline-none focus:border-navy"
+          data-testid="livre-poster-name-input" />
+      </label>
+      <a href={href} download
+        className="inline-flex items-center justify-center gap-2 bg-navy text-cream font-bold px-5 py-3 rounded-full hover:bg-navy-dark transition-colors min-h-[48px]"
+        data-testid="livre-poster-download">
+        <Printer className="w-5 h-5" /> Télécharger l&apos;affiche à imprimer
+      </a>
+      <p className="text-sm text-navy/70 sm:pb-3">Format A4, pour votre club ou votre résidence.</p>
+    </div>
+  );
+}
 
 const STEPS = [
   { n: 1, title: "Racontez", text: "Par écrit ou à voix haute.", bg: "bg-[#F9CDB8]" },
@@ -58,12 +80,7 @@ export function LivreHero({ name }) {
             </li>
           ))}
         </ol>
-        <a href={`${process.env.REACT_APP_BACKEND_URL}/api/livre/affiche.pdf`} download
-          className="mt-6 inline-flex items-center gap-2 bg-navy text-cream font-bold px-5 py-3 rounded-full hover:bg-navy-dark transition-colors min-h-[48px]"
-          data-testid="livre-poster-download">
-          <Printer className="w-5 h-5" /> Télécharger l&apos;affiche à imprimer
-        </a>
-        <p className="mt-2 text-sm text-navy/70">Format A4, à afficher dans votre club ou votre résidence.</p>
+        <PosterDownload defaultName={name} />
       </div>
     </section>
   );

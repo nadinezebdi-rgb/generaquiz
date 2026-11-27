@@ -902,9 +902,14 @@ def _draw_cover(c, name: str) -> None:
 
 
 @router.get("/affiche.pdf")
-async def poster() -> StreamingResponse:
+async def poster(prenom: str = "") -> StreamingResponse:
     from livre_poster import poster_pdf
-    return StreamingResponse(io.BytesIO(poster_pdf()), media_type="application/pdf",
+    name = " ".join(prenom.split())[:24]
+    try:
+        name.encode("latin-1")
+    except UnicodeEncodeError:
+        raise HTTPException(status_code=400, detail="Ce prénom contient des caractères non pris en charge")
+    return StreamingResponse(io.BytesIO(poster_pdf(name or "Jean-Jacques")), media_type="application/pdf",
                              headers={"Content-Disposition": 'attachment; filename="affiche-livre-de-vie-generaquiz.pdf"'})
 
 
