@@ -97,10 +97,10 @@ PACKAGES = {
     "solo_yearly_noel": {"amount": 49.00, "renew_amount": None, "currency": "eur",
                         "label": "Offre de Noël Solo", "tier": "solo", "period": "yearly", "promo": True,
                         "description": "49 € payés une fois pour 12 mois, sans renouvellement"},
-    # -- Famille : bénéficiaire complet + 3 proches dans l'espace famille --
+    # -- Famille : bénéficiaire complet + 2 proches dans l'espace famille --
     "famille_v2_monthly": {"amount": 9.90, "renew_amount": 9.90, "currency": "eur", "label": "Famille — Mensuel",
                         "tier": "famille_v2", "period": "monthly",
-                        "description": "Tout Solo + 3 proches invités aux quiz, défis et classements familiaux"},
+                        "description": "Tout Solo + 2 proches invités aux quiz, défis et classements familiaux"},
     "famille_v2_yearly":  {"amount": 99.00, "renew_amount": 99.00, "currency": "eur", "label": "Famille — Annuel",
                         "tier": "famille_v2", "period": "yearly",
                         "description": "12 mois — 2 mois offerts par rapport au mensuel"},

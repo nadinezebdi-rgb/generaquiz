@@ -2012,3 +2012,4 @@ Les routes `/bulk/*` étaient interceptées par `/{qid}/approve|flag|apply-corre
 - PDF : couverture pleine page illustrée avec le nom dans le ruban (_draw_cover dans routers/livre.py)
 - Illustrations neuves dans backend/static/livre_brand/
 - 2026-11-27 : illustration chapitre « Mes origines » + affiche A4 imprimable (GET /api/livre/affiche.pdf, livre_poster.py, bouton dans LivreHero) ; publication lancée
+- 2026-11-27 : section Offrir retirée de /app/pricing ; carte Noël (image) + lien « Offrir à un proche » ; Famille = 1 bénéficiaire + 2 proches pour les nouveaux achats (MAX_PROCHES=2, anciens abonnés conservent leur capacité) ; CGV mises à jour

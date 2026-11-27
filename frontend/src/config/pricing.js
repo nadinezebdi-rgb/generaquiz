@@ -55,9 +55,9 @@ export const PLANS = [
     badge: "Pour jouer ensemble",
     stripeIds: { monthly: "famille_v2_monthly", yearly: "famille_v2_yearly", yearlyNoel: "famille_v2_yearly_noel" },
     features: [
-      "Jusqu'à 4 personnes : 1 bénéficiaire + 3 proches",
+      "Jusqu'à 3 personnes : 1 bénéficiaire + 2 proches",
       "Tout Solo pour le bénéficiaire principal",
-      "3 proches invités dans l'espace famille, sans supplément",
+      "2 proches invités dans l'espace famille, sans supplément",
       "Quiz, défis et classements familiaux sans limite de parties",
       "Pendant toute la durée de l'abonnement",
       "Chaque proche peut prendre Solo pour son propre catalogue et Livre de Vie",
@@ -73,7 +73,7 @@ export const GIFTS = [
   {
     id: "famille",
     nom: "Carte cadeau Famille",
-    description: "1 bénéficiaire + 3 proches pour partager une année de jeux.",
+    description: "1 bénéficiaire + 2 proches pour partager une année de jeux.",
     highlight: true,
   },
   {

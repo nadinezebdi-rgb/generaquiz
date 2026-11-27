@@ -1,4 +1,4 @@
-"""Espace famille : 1 bénéficiaire + 3 proches (4 pour les anciens abonnés).
+"""Espace famille : 1 bénéficiaire + 2 proches (3 ou 4 pour les anciens abonnés).
 
 Les proches jouent gratuitement aux quiz et défis du groupe familial et voient
 le classement ; le catalogue solo et leur propre Livre de Vie restent payants.
@@ -18,7 +18,7 @@ from core import db, logger, FRONTEND_URL, RESEND_API_KEY, SENDER_EMAIL, get_adm
 
 router = APIRouter(prefix="/famille", tags=["famille"])
 
-MAX_PROCHES = 3
+MAX_PROCHES = 2
 LEGACY_MAX_PROCHES = 4
 NOEL_TIER = "famille_noel"
 OWNER_TIERS = {"famille", "famille_v2", NOEL_TIER, "heritage", "premium"}

@@ -16,8 +16,8 @@ def family(monkeypatch):
 
 
 @pytest.mark.parametrize("user,tier,expected", [
-    ({}, "famille_v2", 3),
-    ({"plan_tier": "solo"}, "famille_v2", 3),
+    ({}, "famille_v2", 2),
+    ({"plan_tier": "solo"}, "famille_v2", 2),
     ({"plan_tier": "famille_v2"}, "famille_v2", 4),
     ({"plan_tier": "famille"}, "famille_v2", 4),
     ({"plan_tier": "famille_v2", "family_max_proches": 3}, "famille_v2", 3),

@@ -31,7 +31,7 @@ function Hero({ promo, selected }) {
                 ? "Offre Solo — une année complète de quiz et de souvenirs. Une carte à imprimer, un code à glisser sous le sapin."
               : noel
                 ? "Offre Noël — possibilité de jouer avec 3 membres au quiz pendant un an. Une carte personnalisée à imprimer."
-                : "Offre Famille — 1 bénéficiaire + 3 proches pour partager une année de jeux. Une carte à imprimer, un code à offrir."}
+                : "Offre Famille — 1 bénéficiaire + 2 proches pour partager une année de jeux. Une carte à imprimer, un code à offrir."}
           </p>
           {famille && (
             <div className="flex items-baseline gap-3" data-testid="offrir-hero-price">
