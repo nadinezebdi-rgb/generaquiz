@@ -31,10 +31,8 @@ def check_package_sellable(package_id: str) -> dict:
     pkg = PACKAGES.get(package_id)
     if not pkg or pkg.get("legacy") or pkg.get("tier") == "gift":
         raise HTTPException(status_code=400, detail="Forfait invalide")
-    if pkg["period"] == "yearly" and bool(pkg.get("promo")) != promo_active():
-        raise HTTPException(status_code=400, detail=(
-            "La super promo de Noël est terminée depuis le 31 décembre 2026." if pkg.get("promo")
-            else "Pendant la super promo de Noël, l'abonnement annuel est proposé au tarif de Noël."))
+    if pkg.get("promo") and not promo_active():
+        raise HTTPException(status_code=400, detail="L'offre de Noël est terminée depuis le 31 décembre 2026.")
     return pkg
 
 
@@ -62,8 +60,11 @@ def summary_text(pkg: dict) -> str:
     if pkg["period"] == "monthly":
         return (f"{name} mensuel : {eur(pkg['amount'])} aujourd'hui, puis {eur(pkg['amount'])} chaque mois "
                 f"à la même date. Sans engagement, résiliable à tout moment depuis Mon compte → Abonnement, en un clic.")
-    head = f"Super promo de Noël {name}" if pkg.get("promo") else f"{name} annuel"
-    return (f"{head} : {eur(pkg['amount'])} aujourd'hui pour 12 mois, à compter de votre première connexion. "
+    if pkg.get("promo"):
+        return (f"Offre de Noël {name} : {eur(pkg['amount'])} payés une seule fois pour 12 mois d'accès, à compter d'aujourd'hui. "
+                f"Aucun abonnement, aucun renouvellement automatique, aucun autre prélèvement. "
+                f"Au bout des 12 mois, vous choisissez librement de continuer ou non.")
+    return (f"{name} annuel : {eur(pkg['amount'])} aujourd'hui pour 12 mois. "
             f"Ensuite : renouvellement automatique à {eur(pkg['renew_amount'])}/an. "
             f"Vous recevrez un e-mail de rappel 30 jours avant. {cancel}")
 
@@ -71,30 +72,25 @@ def summary_text(pkg: dict) -> str:
 def create_checkout_session(pkg: dict, package_id: str, user: dict, origin: str) -> dict:
     s = _stripe()
     name = TIER_NAME[pkg["tier"]]
-    interval = "month" if pkg["period"] == "monthly" else "year"
-    recurring = {"price_data": {"currency": "eur", "unit_amount": round(pkg["renew_amount"] * 100),
-                                "recurring": {"interval": interval},
-                                "product_data": {"name": f"GénéraQuiz {name} — {'mensuel' if interval == 'month' else 'annuel'}"}},
-                 "quantity": 1}
     kwargs = dict(mode="subscription", locale="fr", customer_email=user["email"],
                   success_url=f"{origin}/app/success?session_id={{CHECKOUT_SESSION_ID}}",
                   cancel_url=f"{origin}/app/pricing",
                   metadata={"user_id": str(user["_id"]), "package_id": package_id},
                   custom_text={"submit": {"message": summary_text(pkg)[:1000]}})
     if pkg.get("promo"):
-        # 49 € / 79 € encaissés aujourd'hui, l'abonnement annuel normal ne démarre qu'au bout de 12 mois.
-        first_renewal = datetime.now(timezone.utc) + relativedelta(years=1) + timedelta(hours=2)
-        recurring["price_data"]["product_data"] = {
-            "name": f"GénéraQuiz {name} annuel — {eur(pkg['renew_amount'])}/an à partir du {fr_date(first_renewal)}",
-            "description": f"Prélevé seulement à partir du {fr_date(first_renewal)}, résiliable avant à tout moment."}
-        kwargs["line_items"] = [recurring, {"price_data": {"currency": "eur", "unit_amount": round(pkg["amount"] * 100),
-                                                           "product_data": {"name": f"Super promo de Noël {name} — 12 mois",
-                                                                            "description": f"{eur(pkg['amount'])} payés aujourd'hui pour 12 mois d'accès"}},
-                                            "quantity": 1}]
-        kwargs["subscription_data"] = {"trial_end": int(first_renewal.timestamp()),
-                                       "metadata": {"user_id": str(user["_id"]), "package_id": package_id}}
+        # Offre de Noël : paiement unique, 12 mois d'accès, aucun abonnement créé.
+        kwargs["mode"] = "payment"
+        kwargs["line_items"] = [{"price_data": {"currency": "eur", "unit_amount": round(pkg["amount"] * 100),
+                                                "product_data": {"name": f"Offre de Noël GénéraQuiz {name} — 12 mois",
+                                                                 "description": "Paiement unique, sans renouvellement automatique"}},
+                                 "quantity": 1}]
+        kwargs["payment_intent_data"] = {"metadata": {"user_id": str(user["_id"]), "package_id": package_id}}
     else:
-        kwargs["line_items"] = [recurring]
+        interval = "month" if pkg["period"] == "monthly" else "year"
+        kwargs["line_items"] = [{"price_data": {"currency": "eur", "unit_amount": round(pkg["renew_amount"] * 100),
+                                                "recurring": {"interval": interval},
+                                                "product_data": {"name": f"GénéraQuiz {name} — {'mensuel' if interval == 'month' else 'annuel'}"}},
+                                 "quantity": 1}]
         kwargs["subscription_data"] = {"metadata": {"user_id": str(user["_id"]), "package_id": package_id}}
     return s.checkout.Session.create(**kwargs)
 
@@ -111,7 +107,8 @@ async def activate_from_session(session_id: str) -> None:
         return
     sess = await asyncio.to_thread(_stripe().checkout.Session.retrieve, session_id)  # erreur → réessai au prochain appel
     sub_id, customer_id = sess.get("subscription"), sess.get("customer")
-    if not sub_id and not SIMULATED:
+    one_time = bool(pkg.get("promo"))
+    if not sub_id and not SIMULATED and not one_time:
         logger.error(f"[subscription] session {session_id} sans abonnement Stripe")
         return
     claimed = await db.payment_transactions.update_one(
@@ -124,8 +121,9 @@ async def activate_from_session(session_id: str) -> None:
     await db.users.update_one({"_id": user["_id"]}, {"$set": {
         "plan": "premium", "plan_tier": pkg["tier"], "plan_period": pkg["period"],
         "plan_package_id": tx["package_id"], "plan_started_at": start.isoformat(),
-        "plan_renews_at": renews_at.isoformat(), "plan_expires_at": (renews_at + GRACE).isoformat(),
-        "plan_auto_renew": True, "plan_cancel_at_period_end": False, "plan_renewal_amount": pkg["renew_amount"],
+        "plan_renews_at": None if one_time else renews_at.isoformat(),
+        "plan_expires_at": (renews_at if one_time else renews_at + GRACE).isoformat(),
+        "plan_auto_renew": not one_time, "plan_cancel_at_period_end": False, "plan_renewal_amount": pkg["renew_amount"],
         "first_login_at": user.get("first_login_at") or start.isoformat(),
         "stripe_subscription_id": sub_id, "stripe_customer_id": customer_id,
         **family_subscription_fields(user, pkg["tier"]),
@@ -181,7 +179,14 @@ def _row(k: str, v: str) -> str:
 
 def confirmation_email(user: dict, pkg: dict, start: datetime, renews_at: datetime) -> tuple[str, str]:
     name = TIER_NAME[pkg["tier"]]
-    offer = f"Super promo de Noël {name}" if pkg.get("promo") else f"{name} {'mensuel' if pkg['period'] == 'monthly' else 'annuel'}"
+    if pkg.get("promo"):
+        rows = (_row("Offre", f"Offre de Noël {name}") + _row("Montant payé", f"{eur(pkg['amount'])} (paiement unique)")
+                + _row("Début des 12 mois", fr_date(start)) + _row("Fin de l'accès", fr_date(renews_at))
+                + _row("Renouvellement", "Aucun, rien ne sera prélevé"))
+        body = (f"<p>Bonjour {user.get('name') or ''},</p><p>Merci pour votre achat, votre accès est actif dès maintenant.</p>"
+                f"<table style='border-collapse:collapse;margin:12px 0'>{rows}</table>")
+        return f"Votre offre de Noël GénéraQuiz {name} est confirmée", _mail("Achat confirmé", body)
+    offer = f"{name} {'mensuel' if pkg['period'] == 'monthly' else 'annuel'}"
     if pkg["period"] == "monthly":
         period, renewal = "Mensuelle, sans engagement", f"{eur(pkg['renew_amount'])} le {fr_date(renews_at)}, puis chaque mois"
     else:

@@ -171,10 +171,14 @@ export const PROMO_END = new Date("2026-12-31T23:59:59+01:00");
 export const isChristmasPromo = (now = new Date()) => now.getTime() <= PROMO_END.getTime();
 
 /** package_id backend selon la période et la promo en cours. */
-export function packageFor(plan, period, promo) {
-  if (period === "monthly") return plan.stripeIds?.monthly ?? null;
-  return (promo ? plan.stripeIds?.yearlyNoel : plan.stripeIds?.yearly) ?? null;
+export function packageFor(plan, period) {
+  return (period === "monthly" ? plan.stripeIds?.monthly : plan.stripeIds?.yearly) ?? null;
 }
+
+/** Offre de Noël : carte d'accès 12 mois payée une fois, distincte des tarifs de l'année. */
+export const CHRISTMAS_OFFERS = PLANS.filter((p) => p.annuelNoel).map((p) => ({
+  id: p.id, nom: p.nom, acces: p.acces, prix: p.annuelNoel, packageId: p.stripeIds.yearlyNoel,
+}));
 
 /** Comparaison autorisée uniquement avec le mensuel réellement vendu (jamais avec 69 € / 99 €). */
 function monthsOffered(plan, annual) {
@@ -185,20 +189,15 @@ function monthsOffered(plan, annual) {
 }
 
 /** Bloc prix d'une carte : pastille, prix principal, économie, renouvellement. */
-export function offerPresentation(plan, period, promo) {
+export function offerPresentation(plan, period) {
   if (!plan.mensuel) return { main: "Gratuit" };
   if (period === "monthly") return { main: fmt(plan.mensuel), unit: "/mois", savings: "Sans engagement" };
-  if (promo) {
-    const { saving, label } = monthsOffered(plan, plan.annuelNoel);
-    return {
-      pill: "Super promo Noël",
-      main: fmt(plan.annuelNoel, { integer: true }), unit: " pour 12 mois",
-      savings: `${label} par rapport au mensuel (${fmt(saving)} d'économie)`,
-      renewal: `puis ${fmt(plan.annuel, { integer: true })}/an · résiliable à tout moment`,
-    };
-  }
   const { saving, label } = monthsOffered(plan, plan.annuel);
-  return { main: fmt(plan.annuel, { integer: true }), unit: "/an", savings: `${label} par rapport au mensuel (${fmt(saving)} d'économie)` };
+  return {
+    main: fmt(plan.annuel, { integer: true }), unit: "/an",
+    savings: `${label} par rapport au mensuel (${fmt(saving)} d'économie)`,
+    renewal: "renouvelable chaque année · résiliable à tout moment",
+  };
 }
 
 /** Un seul prix affiché selon la période choisie. */
@@ -209,8 +208,7 @@ export function pricePresentation(plan, period /* 'monthly' | 'yearly' */) {
 }
 
 /** Bandeau au-dessus des cartes. */
-export function annualDiscountBadge(promo = false) {
-  if (promo) return "🎄 SUPER PROMO DE NOËL : jusqu'à 4 mois offerts sur l'abonnement annuel, jusqu'au 31 décembre 2026";
+export function annualDiscountBadge() {
   const paid = PLANS.filter((p) => p.mensuel > 0);
   const months = Math.min(...paid.map((p) => Math.round(12 - p.annuel / p.mensuel)));
   return `${months} mois offerts avec l'abonnement annuel`;

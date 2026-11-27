@@ -21,7 +21,7 @@ import { BLOCK_DEMO_QUESTION } from "@/lib/demoQuestions";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import { api, BACKEND_URL } from "@/lib/api";
 import { PLANS, fmt, isChristmasPromo } from "@/config/pricing";
-import { PeriodToggle, PromoHeader, PlanPrice } from "@/components/pricing/Offer";
+import { PeriodToggle, PromoHeader, PlanPrice, ChristmasOffer } from "@/components/pricing/Offer";
 import { useGiftOffers } from "@/lib/gifts";
 
 const ICON_MAP = { tv: Film, music: Music, film: Film, phone: Phone, landmark: Landmark, utensils: Utensils, sparkles: Sparkles, book: Book, heart: HeartPulse, map: MapIcon };
@@ -270,17 +270,13 @@ export default function Landing() {
             <PromoHeader promo={promo} testPrefix="landing" />
           </div>
 
-          <PeriodToggle period={period} setPeriod={setPeriod} promo={promo} testPrefix="landing" />
+          <PeriodToggle period={period} setPeriod={setPeriod} testPrefix="landing" />
 
-          <div className="grid md:grid-cols-3 gap-5 mb-6 max-w-5xl mx-auto">
-            {PLANS.map((p) => <LandingPlanCard key={p.id} plan={p} period={period} promo={promo} />)}
+          <div className="grid md:grid-cols-3 gap-5 mb-10 max-w-5xl mx-auto">
+            {PLANS.map((p) => <LandingPlanCard key={p.id} plan={p} period={period} />)}
           </div>
 
-          {promo && (
-            <p className="text-center text-base font-bold text-navy mb-6" data-testid="landing-promo-note">
-              Promo annuelle : les 12 mois commencent à la première connexion. Idéal à offrir pour Noël 🎁
-            </p>
-          )}
+          {promo && <ChristmasOffer testPrefix="landing" />}
 
           <div className="text-center mb-14">
             <Link
@@ -303,7 +299,7 @@ export default function Landing() {
   );
 }
 
-function LandingPlanCard({ plan, period, promo }) {
+function LandingPlanCard({ plan, period }) {
   const featured = Boolean(plan.badge);
   return (
     <div
@@ -317,7 +313,7 @@ function LandingPlanCard({ plan, period, promo }) {
       )}
       <h3 className="font-display text-2xl font-extrabold text-navy mb-1">{plan.nom}</h3>
       <p className="text-sm text-navy/60 mb-4">{plan.tagline}</p>
-      <PlanPrice plan={plan} period={period} promo={promo} />
+      <PlanPrice plan={plan} period={period} />
       <p className="text-xs text-navy/60 mb-3 uppercase tracking-wider font-bold">{plan.acces}</p>
       <ul className="space-y-2 mb-5 flex-1">
         {plan.features.slice(0, 4).map((f) => (

@@ -44,7 +44,8 @@ async def create_checkout(body: CheckoutCreate, user: dict = Depends(get_current
     await db.payment_transactions.insert_one({
         "session_id": session["id"], "user_id": str(user["_id"]),
         "user_email": user["email"], "package_id": body.package_id,
-        "amount": float(pkg["amount"]), "currency": pkg["currency"], "mode": "subscription",
+        "amount": float(pkg["amount"]), "currency": pkg["currency"],
+        "mode": "payment" if pkg.get("promo") else "subscription",
         "metadata": {"package_id": body.package_id, "accepted_terms_at": datetime.now(timezone.utc).isoformat()},
         "payment_status": "initiated", "status": "open",
         "created_at": datetime.now(timezone.utc).isoformat(),

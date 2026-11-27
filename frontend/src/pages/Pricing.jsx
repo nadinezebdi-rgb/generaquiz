@@ -5,7 +5,7 @@ import { Check, Gift, ChevronRight, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { PLANS, GIFTS, fmt, isChristmasPromo, packageFor } from "@/config/pricing";
-import { PeriodToggle, PromoHeader, PlanPrice, CheckoutRecap } from "@/components/pricing/Offer";
+import { PeriodToggle, PromoHeader, PlanPrice, CheckoutRecap, ChristmasOffer } from "@/components/pricing/Offer";
 import ProPricing from "@/components/ProPricing";
 import PrintedBookPricing from "@/components/PrintedBookPricing";
 import { useAuth } from "@/contexts/AuthContext";
@@ -66,25 +66,21 @@ export default function Pricing() {
           <PromoHeader promo={promo} />
         </div>
 
-        <PeriodToggle period={period} setPeriod={setPeriod} promo={promo} />
+        <PeriodToggle period={period} setPeriod={setPeriod} />
 
         {/* PLANS */}
         <div className="grid md:grid-cols-3 gap-5 mb-6 max-w-5xl mx-auto">
           {PLANS.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} period={period} promo={promo} onChoose={setRecapPkg} />
+            <PlanCard key={plan.id} plan={plan} period={period} onChoose={setRecapPkg} />
           ))}
         </div>
 
-        {promo && (
-          <p className="text-base text-navy font-bold text-center mb-2" data-testid="pricing-annual-note">
-            Promo annuelle : les 12 mois commencent à la première connexion. Idéal à offrir pour Noël 🎁
-          </p>
-        )}
         <p className="text-sm text-navy text-center mb-14" data-testid="pricing-legal">
           Prix TTC. {period === "yearly"
             ? `Abonnement annuel débité en une fois, renouvelé automatiquement chaque année à ${PLANS.filter((p) => p.annuel).map((p) => `${fmt(p.annuel, { integer: true })} (${p.nom})`).join(" ou ")}, rappel par e-mail 30 jours avant.`
             : "Abonnement mensuel sans engagement."} Résiliable à tout moment en un clic.
         </p>
+        {promo && <ChristmasOffer onChoose={setRecapPkg} />}
         <CheckoutRecap packageId={recapPkg} onClose={closeRecap} />
 
         {/* ============ SECTION OFFRIR ============ */}
@@ -122,8 +118,8 @@ export default function Pricing() {
   );
 }
 
-function PlanCard({ plan, period, promo, onChoose }) {
-  const packageId = packageFor(plan, period, promo);
+function PlanCard({ plan, period, onChoose }) {
+  const packageId = packageFor(plan, period);
   const featured = Boolean(plan.badge);
 
   return (
@@ -143,7 +139,7 @@ function PlanCard({ plan, period, promo, onChoose }) {
       <h3 className="font-display text-2xl font-extrabold text-navy mb-1">{plan.nom}</h3>
       <p className="text-sm text-navy/60 mb-4">{plan.tagline}</p>
 
-      <PlanPrice plan={plan} period={period} promo={promo} />
+      <PlanPrice plan={plan} period={period} />
 
       <p className="text-xs text-navy/60 mb-3 uppercase tracking-wider font-bold" data-testid={`plan-access-${plan.id}`}>
         {plan.acces}
