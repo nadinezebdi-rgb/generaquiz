@@ -41,33 +41,26 @@ export function PromoHeader({ promo, testPrefix = "pricing" }) {
   );
 }
 
+const NOEL_CARD = "https://customer-assets-jai6qajn.emergentagent.net/job_caricature-saas/artifacts/6527867ebfbef6f1_Quiz%20en%20famille%20.png";
+
 export function ChristmasOffer({ onChoose, testPrefix = "pricing" }) {
+  const cta = "flex-1 inline-flex items-center justify-center gap-2 bg-bordeaux text-cream font-bold px-5 py-3 rounded-full hover:opacity-90 transition-opacity min-h-[52px] text-center";
   return (
-    <section id="offre-noel" className="max-w-4xl mx-auto mb-14 bg-bordeaux text-cream rounded-[32px] p-6 sm:p-10 scroll-mt-24" data-testid={`${testPrefix}-noel-section`}>
-      <span className="inline-block bg-cream text-bordeaux text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-4">🎄 Offre de Noël · jusqu&apos;au 31 décembre 2026</span>
-      <h2 className="font-display text-3xl sm:text-4xl font-extrabold mb-2">Une carte d&apos;accès de 12 mois, payée une seule fois</h2>
-      <p className="text-cream/85 mb-8 max-w-2xl">Ce n&apos;est pas un abonnement : aucun renouvellement automatique, aucun autre prélèvement. Les 12 mois commencent le jour de l&apos;achat.</p>
-      <div className="grid sm:grid-cols-2 gap-4">
-        {CHRISTMAS_OFFERS.map((o) => (
-          <div key={o.id} className="bg-cream text-navy rounded-3xl p-6 flex flex-col" data-testid={`${testPrefix}-noel-card-${o.id}`}>
-            <h3 className="font-display text-2xl font-extrabold">Carte Noël {o.nom}</h3>
-            <p className="text-sm text-navy/70 mb-3">{o.acces}</p>
-            <p className="font-display text-4xl font-extrabold text-bordeaux" data-testid={`${testPrefix}-noel-price-${o.id}`}>
-              {fmt(o.prix, { integer: true })}<span className="text-xl"> pour 12 mois</span>
-            </p>
-            <p className="text-sm font-bold mt-1 mb-5 flex-1">Paiement unique · sans renouvellement</p>
-            {onChoose ? (
-              <button type="button" onClick={() => onChoose(o.packageId)} data-testid={`${testPrefix}-noel-cta-${o.id}`}
-                className="w-full bg-bordeaux text-cream font-bold px-5 py-3 rounded-full hover:opacity-90 transition-opacity min-h-[52px]">
-                Prendre la carte {o.nom}
-              </button>
-            ) : (
-              <Link to={`/app/pricing?pkg=${o.packageId}`} data-testid={`${testPrefix}-noel-cta-${o.id}`}
-                className="w-full text-center bg-bordeaux text-cream font-bold px-5 py-3 rounded-full hover:opacity-90 transition-opacity min-h-[52px] inline-flex items-center justify-center">
-                Prendre la carte {o.nom}
-              </Link>
-            )}
-          </div>
+    <section id="offre-noel" className="max-w-5xl mx-auto mb-14 scroll-mt-24" data-testid={`${testPrefix}-noel-section`}>
+      <img src={NOEL_CARD} alt="Carte cadeau Joyeux Noël GénéraQuiz : une année de jeux et de souvenirs à partager, Solo ou Famille"
+        className="w-full rounded-[28px] shadow-warm border-4 border-mustard/60" loading="lazy" data-testid={`${testPrefix}-noel-card-image`} />
+      <p className="mt-4 text-center text-navy font-bold" data-testid={`${testPrefix}-noel-terms`}>
+        Offre de Noël jusqu&apos;au 31 décembre 2026 · payée une seule fois · valable 12 mois · sans renouvellement
+      </p>
+      <div className="mt-4 flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+        {CHRISTMAS_OFFERS.map((o) => onChoose ? (
+          <button key={o.id} type="button" onClick={() => onChoose(o.packageId)} className={cta} data-testid={`${testPrefix}-noel-cta-${o.id}`}>
+            Carte {o.nom} · {fmt(o.prix, { integer: true })}
+          </button>
+        ) : (
+          <Link key={o.id} to={`/app/pricing?pkg=${o.packageId}`} className={cta} data-testid={`${testPrefix}-noel-cta-${o.id}`}>
+            Carte {o.nom} · {fmt(o.prix, { integer: true })}
+          </Link>
         ))}
       </div>
     </section>
