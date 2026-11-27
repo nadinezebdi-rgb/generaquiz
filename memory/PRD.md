@@ -2011,3 +2011,4 @@ Les routes `/bulk/*` étaient interceptées par `/{qid}/approve|flag|apply-corre
 - Page /app/livre : section LivreHero (titre « un trésor à transmettre », Suzanne et Pierre, couverture au prénom, 3 étapes) — components/livre/LivreHero.jsx
 - PDF : couverture pleine page illustrée avec le nom dans le ruban (_draw_cover dans routers/livre.py)
 - Illustrations neuves dans backend/static/livre_brand/
+- 2026-11-27 : illustration chapitre « Mes origines » + affiche A4 imprimable (GET /api/livre/affiche.pdf, livre_poster.py, bouton dans LivreHero) ; publication lancée

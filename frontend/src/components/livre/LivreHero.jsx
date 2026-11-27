@@ -1,3 +1,5 @@
+import { Printer } from "lucide-react";
+
 const BRAND = `${process.env.REACT_APP_BACKEND_URL}/api/static/livre_brand`;
 
 const STEPS = [
@@ -56,6 +58,12 @@ export function LivreHero({ name }) {
             </li>
           ))}
         </ol>
+        <a href={`${process.env.REACT_APP_BACKEND_URL}/api/livre/affiche.pdf`} download
+          className="mt-6 inline-flex items-center gap-2 bg-navy text-cream font-bold px-5 py-3 rounded-full hover:bg-navy-dark transition-colors min-h-[48px]"
+          data-testid="livre-poster-download">
+          <Printer className="w-5 h-5" /> Télécharger l&apos;affiche à imprimer
+        </a>
+        <p className="mt-2 text-sm text-navy/70">Format A4, à afficher dans votre club ou votre résidence.</p>
       </div>
     </section>
   );

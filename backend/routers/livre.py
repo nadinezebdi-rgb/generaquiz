@@ -901,6 +901,13 @@ def _draw_cover(c, name: str) -> None:
     c.restoreState()
 
 
+@router.get("/affiche.pdf")
+async def poster() -> StreamingResponse:
+    from livre_poster import poster_pdf
+    return StreamingResponse(io.BytesIO(poster_pdf()), media_type="application/pdf",
+                             headers={"Content-Disposition": 'attachment; filename="affiche-livre-de-vie-generaquiz.pdf"'})
+
+
 @router.get("/covers")
 async def list_covers() -> dict:
     """Retourne pour chaque chapitre l'URL de sa couverture (si générée)."""
