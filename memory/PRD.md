@@ -2006,3 +2006,8 @@ Les routes `/bulk/*` étaient interceptées par `/{qid}/approve|flag|apply-corre
 - Offre de Noël (jusqu au 31/12/2026) : carte 12 mois Solo 49 / Famille 79, paiement unique Stripe mode=payment, sans renouvellement, section bordeaux distincte (landing + /app/pricing)
 - Achat bloqué si abonnement auto-renouvelé actif ; prolonge le temps premium restant
 - Tests : iteration_60 + tests/test_iteration60_noel_one_time.py (31 passed)
+
+## 2026-11-27 — Livre de Vie : visuels de l affiche
+- Page /app/livre : section LivreHero (titre « un trésor à transmettre », Suzanne et Pierre, couverture au prénom, 3 étapes) — components/livre/LivreHero.jsx
+- PDF : couverture pleine page illustrée avec le nom dans le ruban (_draw_cover dans routers/livre.py)
+- Illustrations neuves dans backend/static/livre_brand/
