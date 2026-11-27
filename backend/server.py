@@ -13,7 +13,7 @@ from bson import ObjectId
 import asyncio
 import re
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 
@@ -176,6 +176,19 @@ app.add_middleware(
 STATIC_DIR = ROOT_DIR / "static"
 STATIC_DIR.mkdir(exist_ok=True)
 (STATIC_DIR / "mascots").mkdir(exist_ok=True)
+
+
+@app.get("/api/telecharger/marketing/{day}/{name}")
+async def download_marketing(day: str, name: str):
+    """Force le téléchargement d'un visuel/vidéo marketing (au lieu de l'ouvrir dans le navigateur)."""
+    from fastapi.responses import FileResponse
+    base = (STATIC_DIR / "marketing").resolve()
+    path = (base / day / name).resolve()
+    if base not in path.parents or not path.is_file():
+        raise HTTPException(status_code=404, detail="Fichier introuvable")
+    return FileResponse(path, filename=f"generaquiz-{day}-{name}")
+
+
 app.mount("/api/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
