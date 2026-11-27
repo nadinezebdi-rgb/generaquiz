@@ -39,7 +39,15 @@ export default function Pricing() {
       try { pending = sessionStorage.getItem("pending_checkout_package"); } catch { /* storage bloqué */ }
     }
     if (!pending) return;
-    if (!user) return; // pas connecté → on garde le pkg et on attend
+    if (!user) { // pas connecté : on montre le récapitulatif, le paiement mènera à l'inscription
+      if (urlPkg) {
+        const next = new URLSearchParams(searchParams);
+        next.delete("pkg");
+        setSearchParams(next, { replace: true });
+        setRecapPkg(urlPkg);
+      }
+      return;
+    }
     // On nettoie AVANT la redirection Stripe pour éviter les boucles
     try { sessionStorage.removeItem("pending_checkout_package"); } catch { /* storage bloqué */ }
     if (urlPkg) {

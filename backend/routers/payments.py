@@ -35,7 +35,11 @@ async def create_checkout(body: CheckoutCreate, user: dict = Depends(get_current
     from subscription import check_package_sellable, create_checkout_session
     pkg = check_package_sellable(body.package_id)
     if not body.accept_terms:
-        raise HTTPException(status_code=400, detail="Merci d'accepter les conditions et le renouvellement avant de payer")
+        raise HTTPException(status_code=400, detail="Merci d'accepter les conditions de vente avant de payer")
+    if pkg.get("promo") and user.get("plan_auto_renew") and not user.get("plan_cancel_at_period_end"):
+        raise HTTPException(status_code=409, detail=(
+            "Vous avez déjà un abonnement en cours. Résiliez-le d'abord dans Mon compte → Abonnement : "
+            "la carte de Noël prendra le relais à la fin de votre période payée."))
     try:
         session = await asyncio.to_thread(create_checkout_session, pkg, body.package_id, user, body.origin_url.rstrip("/"))
     except Exception as e:

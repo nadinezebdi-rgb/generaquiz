@@ -117,6 +117,11 @@ async def activate_from_session(session_id: str) -> None:
     if not claimed.modified_count:
         return
     start = datetime.now(timezone.utc)
+    if one_time and user.get("plan") == "premium" and user.get("plan_expires_at"):
+        try:  # la carte de Noël prolonge le temps déjà payé au lieu de l'écraser
+            start = max(start, datetime.fromisoformat(user["plan_expires_at"]).astimezone(timezone.utc))
+        except ValueError:
+            pass
     renews_at = start + (relativedelta(months=1) if pkg["period"] == "monthly" else relativedelta(years=1))
     await db.users.update_one({"_id": user["_id"]}, {"$set": {
         "plan": "premium", "plan_tier": pkg["tier"], "plan_period": pkg["period"],

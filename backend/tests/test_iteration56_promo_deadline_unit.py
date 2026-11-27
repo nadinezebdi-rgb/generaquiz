@@ -45,9 +45,7 @@ def test_checkout_kwargs_promo(monkeypatch):
     monkeypatch.setattr(sub, "_stripe", lambda: FakeStripe)
     sub.create_checkout_session(sub.PACKAGES["solo_yearly_noel"], "solo_yearly_noel",
                                 {"_id": "u1", "email": "t@example.com"}, "https://o")
-    assert captured["mode"] == "subscription"
+    # Iteration 60 : paiement unique, aucun abonnement
+    assert captured["mode"] == "payment" and "subscription_data" not in captured
     items = captured["line_items"]
-    assert items[0]["price_data"]["unit_amount"] == 6900 and items[0]["price_data"]["recurring"]["interval"] == "year"
-    assert items[1]["price_data"]["unit_amount"] == 4900 and "recurring" not in items[1]["price_data"]
-    days = (captured["subscription_data"]["trial_end"] - datetime.now().timestamp()) / 86400
-    assert 364 <= days <= 367
+    assert len(items) == 1 and items[0]["price_data"]["unit_amount"] == 4900 and "recurring" not in items[0]["price_data"]

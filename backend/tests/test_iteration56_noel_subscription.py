@@ -7,9 +7,10 @@ import requests
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
 
-SUMMARY_SOLO_NOEL = ("Super promo de Noël Solo : 49 € aujourd'hui pour 12 mois, à compter de votre première connexion. "
-                     "Ensuite : renouvellement automatique à 69 €/an. Vous recevrez un e-mail de rappel 30 jours avant. "
-                     "Résiliable à tout moment depuis Mon compte → Abonnement, en un clic.")
+# Iteration 60 : l'offre de Noël est un paiement unique (plus de renouvellement)
+SUMMARY_SOLO_NOEL = ("Offre de Noël Solo : 49 € payés une seule fois pour 12 mois d'accès, à compter d'aujourd'hui. "
+                     "Aucun abonnement, aucun renouvellement automatique, aucun autre prélèvement. "
+                     "Au bout des 12 mois, vous choisissez librement de continuer ou non.")
 
 
 @pytest.fixture(scope="module")
@@ -19,12 +20,12 @@ def user_session():
     r = s.post(f"{BASE_URL}/api/auth/register", json={"email": email, "password": "TestPass123!", "name": "TEST_Noel"})
     if r.status_code not in (200, 201):
         pytest.skip(f"register failed {r.status_code} {r.text}")
-    tok = r.json().get("token") or r.json().get("access_token")
+    tok = r.json().get("access_token") or r.json().get("token")
     if tok:
         s.headers.update({"Authorization": f"Bearer {tok}"})
     s.email = email
     yield s
-    s.delete(f"{BASE_URL}/api/auth/account", json={"password": "TestPass123!", "confirm": "SUPPRIMER"})
+    s.delete(f"{BASE_URL}/api/auth/account")
 
 
 # Récapitulatif public
@@ -33,14 +34,14 @@ class TestSummary:
         r = requests.get(f"{BASE_URL}/api/pricing/summary/solo_yearly_noel")
         assert r.status_code == 200
         d = r.json()
-        assert d["amount"] == 49 and d["renew_amount"] == 69 and d["promo"] is True and d["period"] == "yearly"
+        assert d["amount"] == 49 and d["renew_amount"] is None and d["promo"] is True and d["period"] == "yearly"
         assert d["summary"] == SUMMARY_SOLO_NOEL
 
     def test_famille_noel_summary(self):
         d = requests.get(f"{BASE_URL}/api/pricing/summary/famille_v2_yearly_noel").json()
-        assert d["amount"] == 79 and d["renew_amount"] == 99
-        assert d["summary"].startswith("Super promo de Noël Famille : 79 € aujourd'hui pour 12 mois")
-        assert "renouvellement automatique à 99 €/an" in d["summary"]
+        assert d["amount"] == 79 and d["renew_amount"] is None
+        assert d["summary"].startswith("Offre de Noël Famille : 79 € payés une seule fois pour 12 mois")
+        assert "aucun renouvellement automatique" in d["summary"]
 
     @pytest.mark.parametrize("pid,amt", [("solo_monthly", "6,90 €"), ("famille_v2_monthly", "9,90 €")])
     def test_monthly_summary(self, pid, amt):
@@ -48,7 +49,7 @@ class TestSummary:
         assert d["period"] == "monthly"
         assert amt in d["summary"] and "Sans engagement" in d["summary"]
 
-    @pytest.mark.parametrize("pid", ["solo_yearly", "famille_v2_yearly", "heritage_yearly", "gift_solo", "nope"])
+    @pytest.mark.parametrize("pid", ["heritage_yearly", "gift_solo", "nope"])
     def test_blocked_packages(self, pid):
         r = requests.get(f"{BASE_URL}/api/pricing/summary/{pid}")
         assert r.status_code == 400
@@ -66,10 +67,10 @@ class TestCheckout:
         assert r.status_code == 400
         assert "accepter" in r.json()["detail"]
 
-    def test_normal_yearly_blocked(self, user_session):
+    def test_normal_yearly_sellable(self, user_session):
         r = user_session.post(f"{BASE_URL}/api/checkout/session",
                               json={"package_id": "solo_yearly", "origin_url": BASE_URL, "accept_terms": True})
-        assert r.status_code == 400
+        assert r.status_code == 200
 
     @pytest.mark.parametrize("pid", ["solo_yearly_noel", "famille_v2_yearly_noel", "solo_monthly", "famille_v2_monthly"])
     def test_with_terms_returns_url(self, user_session, pid):

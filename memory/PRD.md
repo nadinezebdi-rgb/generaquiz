@@ -2000,3 +2000,9 @@ Les routes `/bulk/*` étaient interceptées par `/{qid}/approve|flag|apply-corre
 
 ## 2026-11-27 — Énigme du soir par e-mail
 - Opt-in `users.riddle_email_optin` (Mon compte, désactivé par défaut) via PUT /api/enigme/email-pref. Job `evening_riddle_email` 18:00 Paris (marqueur riddle_email_sent_for = date). E-mail : énigme + indice + bouton « Voir la réponse » → page publique GET /api/enigme/{date}/reponse (jamais pour une date future) ; désinscription en un clic GET /api/enigme/desinscription?u=&s= (HMAC).
+
+## 2026-11-27 — Offre de Noël séparée des tarifs annuels
+- Tarifs toute l année : Solo 6,90/mois ou 69/an, Famille 9,90/mois ou 99/an (abonnements renouvelables)
+- Offre de Noël (jusqu au 31/12/2026) : carte 12 mois Solo 49 / Famille 79, paiement unique Stripe mode=payment, sans renouvellement, section bordeaux distincte (landing + /app/pricing)
+- Achat bloqué si abonnement auto-renouvelé actif ; prolonge le temps premium restant
+- Tests : iteration_60 + tests/test_iteration60_noel_one_time.py (31 passed)
