@@ -1,15 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Check, Gift, ChevronRight, Users } from "lucide-react";
+import { Check, ChevronRight, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { PLANS, GIFTS, fmt, isChristmasPromo, packageFor } from "@/config/pricing";
+import { PLANS, fmt, isChristmasPromo, packageFor } from "@/config/pricing";
 import { PeriodToggle, PromoHeader, PlanPrice, CheckoutRecap, ChristmasOffer } from "@/components/pricing/Offer";
 import ProPricing from "@/components/ProPricing";
 import PrintedBookPricing from "@/components/PrintedBookPricing";
 import { useAuth } from "@/contexts/AuthContext";
-import { useGiftOffers } from "@/lib/gifts";
 
 /**
  * Pricing — Nouvelle grille tarifaire GénéraQuiz.
@@ -26,7 +25,6 @@ export default function Pricing() {
   const [recapPkg, setRecapPkg] = useState(null);
   const closeRecap = useCallback(() => setRecapPkg(null), []);
   const { user, loading } = useAuth();
-  const giftOffers = useGiftOffers();
 
   // Reprise du checkout après connexion / inscription : si un pkg est en attente
   // (URL ?pkg=... ou sessionStorage), on relance dès que l'utilisateur est
@@ -90,29 +88,6 @@ export default function Pricing() {
         </p>
         {promo && <ChristmasOffer onChoose={setRecapPkg} />}
         <CheckoutRecap packageId={recapPkg} onClose={closeRecap} />
-
-        {/* ============ SECTION OFFRIR ============ */}
-        <section className="mt-14 mb-14" data-testid="offrir-section">
-          <div className="text-center max-w-3xl mx-auto mb-8">
-            <span className="inline-block bg-terracotta text-white font-bold px-4 py-1.5 rounded-full text-xs uppercase tracking-wider mb-4">
-              <Gift className="w-3.5 h-3.5 inline mr-1" /> Offrir GénéraQuiz
-            </span>
-            <h2 className="font-display text-3xl md:text-4xl font-extrabold mb-3" data-testid="offrir-title">
-              Le plus beau cadeau à faire à ses <span className="text-terracotta italic">parents ou grands-parents</span>
-            </h2>
-            <p className="text-navy/70">
-              Une année de jeux à partager — à offrir pour un anniversaire, une fête ou pour Noël.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 max-w-3xl mx-auto">
-            {GIFTS.map((g) => (
-              <GiftCard key={g.id} gift={g} offer={giftOffers?.offers.find((o) => o.id === g.id)} />
-            ))}
-          </div>
-          <p className="text-xs text-navy/50 text-center mt-4">
-            Après le paiement : une carte cadeau à imprimer avec un code à usage unique. L&apos;année commence le jour de l&apos;activation.
-          </p>
-        </section>
 
         {/* ============ LIVRE IMPRIMÉ ============ */}
         <PrintedBookPricing />
@@ -183,36 +158,6 @@ function PlanCard({ plan, period, onChoose }) {
           {plan.cta} <ChevronRight className="w-4 h-4" />
         </button>
       )}
-    </motion.div>
-  );
-}
-
-function GiftCard({ gift, offer }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-      className={`relative bg-white rounded-3xl p-6 border-2 flex flex-col ${
-        gift.highlight ? "border-terracotta ring-4 ring-terracotta/15 shadow-warm" : "border-cream-dark"
-      }`}
-      data-testid={`gift-card-${gift.id}`}
-    >
-      <Gift className="w-8 h-8 text-terracotta mb-3" />
-      <h3 className="font-display text-xl font-extrabold text-navy mb-1">{gift.nom}</h3>
-      <div className="flex items-baseline gap-2 mb-2" data-testid={`gift-price-${gift.id}`}>
-        {offer?.regular_price && <span className="text-navy/50 line-through text-lg">{fmt(offer.regular_price, { integer: true })}</span>}
-        <span className="font-display text-3xl font-extrabold text-bordeaux">{offer ? fmt(offer.price, { integer: true }) : "…"}</span>
-        <span className="text-sm text-navy/60">pour 1 an</span>
-      </div>
-      <p className="text-sm text-navy/70 mb-4 flex-1">{gift.description}</p>
-      <Link
-        to={`/offrir?offre=${gift.id}`}
-        data-testid={`gift-cta-${gift.id}`}
-        className={`w-full inline-flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-full transition-colors min-h-[52px] ${
-          gift.highlight ? "bg-terracotta text-white hover:bg-terracotta-dark" : "bg-navy text-cream hover:bg-navy-dark"
-        }`}
-      >
-        <Gift className="w-4 h-4" /> Offrir
-      </Link>
     </motion.div>
   );
 }
