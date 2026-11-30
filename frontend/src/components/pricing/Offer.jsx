@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gift, Loader2, Lock } from "lucide-react";
+import { ChristmasGarland, Snowfall } from "@/components/christmas/ChristmasDecor";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -44,15 +45,17 @@ export function PromoHeader({ promo, testPrefix = "pricing" }) {
 const NOEL_CARD = "https://customer-assets-jai6qajn.emergentagent.net/job_caricature-saas/artifacts/6527867ebfbef6f1_Quiz%20en%20famille%20.png";
 
 export function ChristmasOffer({ onChoose, testPrefix = "pricing" }) {
-  const cta = "flex-1 inline-flex items-center justify-center gap-2 bg-bordeaux text-cream font-bold px-5 py-3 rounded-full hover:opacity-90 transition-opacity min-h-[52px] text-center";
+  const cta = "flex-1 inline-flex items-center justify-center gap-2 bg-bordeaux border-2 border-[#F2C46D] text-cream font-bold px-5 py-3 rounded-full hover:opacity-90 transition-opacity min-h-[52px] text-center";
   return (
-    <section id="offre-noel" className="max-w-5xl mx-auto mb-14 scroll-mt-24" data-testid={`${testPrefix}-noel-section`}>
+    <section id="offre-noel" className="relative overflow-hidden max-w-5xl mx-auto mb-14 scroll-mt-24 bg-[#13254A] rounded-[36px] px-4 sm:px-8 pt-14 pb-8" data-testid={`${testPrefix}-noel-section`}>
+      <ChristmasGarland count={22} />
+      <Snowfall count={26} />
       <img src={NOEL_CARD} alt="Carte cadeau Joyeux Noël GénéraQuiz : une année de jeux et de souvenirs à partager, Solo ou Famille"
-        className="w-full rounded-[28px] shadow-warm border-4 border-mustard/60" loading="lazy" data-testid={`${testPrefix}-noel-card-image`} />
-      <p className="mt-4 text-center text-navy font-bold" data-testid={`${testPrefix}-noel-terms`}>
+        className="relative w-full rounded-[28px] shadow-warm border-4 border-mustard/60" loading="lazy" data-testid={`${testPrefix}-noel-card-image`} />
+      <p className="relative mt-4 text-center text-cream font-bold" data-testid={`${testPrefix}-noel-terms`}>
         Offre de Noël jusqu&apos;au 31 décembre 2026 · payée une seule fois · valable 12 mois · sans renouvellement
       </p>
-      <div className="mt-4 flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+      <div className="relative mt-4 flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
         {CHRISTMAS_OFFERS.map((o) => onChoose ? (
           <button key={o.id} type="button" onClick={() => onChoose(o.packageId)} className={cta} data-testid={`${testPrefix}-noel-cta-${o.id}`}>
             Carte {o.nom} · {fmt(o.prix, { integer: true })}
@@ -63,8 +66,8 @@ export function ChristmasOffer({ onChoose, testPrefix = "pricing" }) {
           </Link>
         ))}
       </div>
-      <p className="mt-4 text-center">
-        <Link to="/offrir" className="inline-flex items-center gap-1.5 text-terracotta font-bold underline underline-offset-4 hover:text-terracotta-dark min-h-[44px]" data-testid={`${testPrefix}-noel-gift-link`}>
+      <p className="relative mt-4 text-center">
+        <Link to="/offrir" className="inline-flex items-center gap-1.5 text-[#F2C46D] font-bold underline underline-offset-4 hover:text-white min-h-[44px]" data-testid={`${testPrefix}-noel-gift-link`}>
           <Gift className="w-4 h-4" /> Offrir à un proche
         </Link>
       </p>

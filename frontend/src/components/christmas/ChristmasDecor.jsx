@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { AdventCalendar } from "@/components/christmas/AdventCalendar";
 
 const ADVENT_VIDEO = "https://customer-assets-jai6qajn.emergentagent.net/job_caricature-saas/artifacts/8d98a2848466cc75_calendrier-avent-noel-musique.mp4";
 const BULBS = ["#F2C46D", "#E05A5A", "#5FB37C", "#5B8FD9", "#F59BC4"];
@@ -70,14 +71,15 @@ export function AdventVideo() {
     <section className="relative overflow-hidden bg-[#13254A] py-16 lg:py-24" data-testid="advent-section">
       <ChristmasGarland />
       <Snowfall count={30} />
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10 items-center">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10 items-start">
         <div className="text-cream">
           <span className="inline-flex items-center gap-2 bg-[#F2C46D] text-[#13254A] text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Compte à rebours de Noël</span>
           <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
             Le grand calendrier <span className="text-[#F2C46D]">de l&apos;Avent</span>
           </h2>
-          <p className="mt-4 text-cream/85 text-base sm:text-lg max-w-md">Une case par jour… et un cadeau au bout. Chaque jour de décembre, un petit défi à partager en famille.</p>
-          <Holly className="mt-6 w-24 h-16" />
+          <p className="mt-4 text-cream/85 text-base sm:text-lg max-w-md">Une case par jour… et un cadeau au bout. Ouvrez la case du jour : un petit défi à partager en famille et une surprise.</p>
+          <Holly className="mt-4 mb-8 w-20 h-12" />
+          <AdventCalendar />
         </div>
         <div className="relative mx-auto w-full max-w-[340px]">
           <div className="rounded-[28px] p-2 bg-gradient-to-b from-[#F2C46D] to-[#B8862F] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
