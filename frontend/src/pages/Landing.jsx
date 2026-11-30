@@ -21,6 +21,7 @@ import { BLOCK_DEMO_QUESTION } from "@/lib/demoQuestions";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import { api, BACKEND_URL } from "@/lib/api";
 import { PLANS, fmt, isChristmasPromo } from "@/config/pricing";
+import { ChristmasGarland, HeroHolly, AdventVideo } from "@/components/christmas/ChristmasDecor";
 import { PeriodToggle, PromoHeader, PlanPrice, ChristmasOffer } from "@/components/pricing/Offer";
 import { useGiftOffers } from "@/lib/gifts";
 
@@ -71,6 +72,8 @@ export default function Landing() {
 
       {/* ============ HERO ============ */}
       <section className="relative overflow-hidden">
+        {promo && <ChristmasGarland count={34} />}
+        {promo && <HeroHolly />}
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-mustard/30 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-terracotta/20 blur-3xl pointer-events-none" />
 
@@ -153,6 +156,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {promo && <AdventVideo />}
 
       {/* ============ TESTIMONIALS ============ */}
       <TestimonialsSection items={testimonials} />
