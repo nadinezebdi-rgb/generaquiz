@@ -160,6 +160,8 @@ api.include_router(testimonials_router.router)
 api.include_router(site_settings_router.router)
 api.include_router(gifts_router.router)
 api.include_router(family_router.router)
+from routers import advent as advent_router  # noqa: E402
+api.include_router(advent_router.router)
 api.include_router(bien_vieillir_router.router)
 app.include_router(api)
 
@@ -267,6 +269,7 @@ async def startup():
     await _safe_index(db.challenges, [("creator_user_id", 1), ("created_at", -1)])
     await _safe_index(db.promo_codes, "code", unique=True)
     await gifts_router.ensure_gift_indexes()
+    await advent_router.ensure_advent_indexes()
     await _safe_index(db.family_proches, "token", unique=True)
     await _safe_index(db.family_proches, [("owner_id", 1), ("status", 1)])
 

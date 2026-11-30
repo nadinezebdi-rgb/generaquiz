@@ -34,6 +34,7 @@ import CGU from "@/pages/legal/CGU";
 import Contact from "@/pages/Contact";
 import VerifyEmail from "@/pages/VerifyEmail";
 import CGV from "@/pages/legal/CGV";
+import ReglementAvent from "@/pages/legal/ReglementAvent";
 import Confidentialite from "@/pages/legal/Confidentialite";
 import AdminReports from "@/pages/AdminReports";
 import AdminAnalytics from "@/pages/AdminAnalytics";
@@ -164,6 +165,7 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/verifier-email" element={<VerifyEmail />} />
           <Route path="/cgv" element={<CGV />} />
+          <Route path="/reglement-avent" element={<ReglementAvent />} />
           <Route path="/confidentialite" element={<Confidentialite />} />
           <Route path="/ehpad" element={<Ehpad />} />
           <Route path="/voyages-france" element={<VoyagesShowcase />} />

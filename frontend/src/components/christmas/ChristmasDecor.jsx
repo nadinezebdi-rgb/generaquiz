@@ -77,7 +77,7 @@ export function AdventVideo() {
           <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
             Le grand calendrier <span className="text-[#F2C46D]">de l&apos;Avent</span>
           </h2>
-          <p className="mt-4 text-cream/85 text-base sm:text-lg max-w-md">Une case par jour… et un cadeau au bout. Ouvrez la case du jour : un petit défi à partager en famille et une surprise.</p>
+          <p className="mt-4 text-cream/85 text-base sm:text-lg max-w-md">Une case par jour… et un cadeau au bout. Ouvrez la case du jour : un défi, une surprise… et des points pour votre famille. À gagner le 24 décembre : des cartes cadeaux GénéraQuiz !</p>
           <Holly className="mt-4 mb-8 w-20 h-12" />
           <AdventCalendar />
         </div>
