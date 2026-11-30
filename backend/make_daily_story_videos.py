@@ -16,11 +16,11 @@ def end_card(t):
     y = int(80 * (1 - a))
     d.rounded_rectangle((250, 520 + y, 830, 700 + y), radius=50, fill=CREAM)
     logo(d, 295, 562 + y, 1.6)
-    d.text((W / 2, 860 + y), "À vous de jouer !", font=font("Playfair", 96, "ExtraBold"), fill=GOLD, anchor="mm")
-    d.text((W / 2, 990 + y), "Le Quiz du Jour gratuit", font=font("WorkSans", 52, "SemiBold"), fill=CREAM, anchor="mm")
-    d.text((W / 2, 1060 + y), "5 questions pour le plaisir", font=font("WorkSans", 44, "Regular"), fill=CREAM, anchor="mm")
+    d.text((W / 2, 850 + y), "Jouez dès aujourd'hui", font=font("Playfair", 84, "ExtraBold"), fill=GOLD, anchor="mm")
+    d.text((W / 2, 950 + y), "sur GénéraQuiz !", font=font("Playfair", 84, "ExtraBold"), fill=GOLD, anchor="mm")
+    d.text((W / 2, 1070 + y), "Le Quiz du Jour gratuit, 5 questions", font=font("WorkSans", 44, "SemiBold"), fill=CREAM, anchor="mm")
     d.rounded_rectangle((140, 1180 + y, W - 140, 1300 + y), radius=60, fill=TERRA)
-    d.text((W / 2, 1240 + y), "generaquiz.fr/quiz-du-jour", font=font("WorkSans", 50, "Bold"), fill="white", anchor="mm")
+    d.text((W / 2, 1240 + y), "https://generaquiz.fr", font=font("WorkSans", 54, "Bold"), fill="white", anchor="mm")
     return im
 
 
