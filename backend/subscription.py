@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from html import escape
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -275,9 +276,38 @@ async def send_renewal_reminders() -> dict:
     return {"sent": sent, "noel_expiry": await send_noel_expiry_reminders(now)}
 
 
-def noel_expiry_email(user: dict, ends_at: datetime) -> tuple[str, str]:
-    body = (f"<p>Bonjour {user.get('name') or ''},</p>"
+async def year_memories(user: dict) -> dict:
+    """Souvenirs de l'année depuis le début de la carte : quiz joués, pages écrites, catégorie préférée."""
+    uid = str(user["_id"])
+    since = user.get("plan_started_at") or (datetime.now(timezone.utc) - relativedelta(years=1)).isoformat()
+    window = {"user_id": uid, "created_at": {"$gte": since}}
+    quizzes = await db.attempts.count_documents(window) + await db.palier_attempts.count_documents(window)
+    pages = await db.livre_entries.count_documents(window)
+    top = await db.attempts.aggregate([{"$match": window}, {"$group": {"_id": "$category_id", "n": {"$sum": 1}}},
+                                       {"$sort": {"n": -1}}, {"$limit": 1}]).to_list(1)
+    cat = await db.categories.find_one({"id": top[0]["_id"]}, {"title": 1}) if top and top[0]["_id"] else None
+    return {"quizzes": quizzes, "pages": pages, "favorite": (cat or {}).get("title")}
+
+
+def _memories_html(m: dict) -> str:
+    if not (m.get("quizzes") or m.get("pages")):
+        return "<p>Il vous reste 30 jours pour jouer et écrire vos premiers souvenirs : profitez-en !</p>"
+    cells = []
+    if m["quizzes"]:
+        cells.append(f"<td style='padding:12px 18px;text-align:center'><div style='font-size:30px;font-weight:bold;color:#E07A5F'>{m['quizzes']}</div>"
+                     f"quiz joué{'s' if m['quizzes'] > 1 else ''}</td>")
+    if m["pages"]:
+        cells.append(f"<td style='padding:12px 18px;text-align:center'><div style='font-size:30px;font-weight:bold;color:#E07A5F'>{m['pages']}</div>"
+                     f"page{'s' if m['pages'] > 1 else ''} écrite{'s' if m['pages'] > 1 else ''} dans votre Livre de Vie</td>")
+    fav = f"<p>Votre catégorie préférée : <strong>{escape(m['favorite'])}</strong>.</p>" if m.get("favorite") else ""
+    return (f"<p><strong>Votre année avec GénéraQuiz :</strong></p>"
+            f"<table style='border-collapse:collapse;background:#FDF3E4;border-radius:12px;margin:8px 0'><tr>{''.join(cells)}</tr></table>{fav}")
+
+
+def noel_expiry_email(user: dict, ends_at: datetime, memories: dict | None = None) -> tuple[str, str]:
+    body = (f"<p>Bonjour {escape(user.get('name') or '')},</p>"
             f"<p>Votre carte de Noël GénéraQuiz se termine le <strong>{fr_date(ends_at)}</strong>, dans 30 jours.</p>"
+            f"{_memories_html(memories or {})}"
             f"<p>Rien ne sera prélevé automatiquement. Pour continuer à jouer et à écrire votre Livre de Vie, "
             f"choisissez simplement une formule mensuelle ou annuelle :</p>"
             f"<p><a href='{FRONTEND_URL}/app/pricing' style='background:#E07A5F;color:#fff;padding:12px 24px;border-radius:999px;"
@@ -296,7 +326,8 @@ async def send_noel_expiry_reminders(now: datetime) -> int:
     }):
         if u.get("noel_expiry_reminder_sent_for") == u["plan_expires_at"]:
             continue
-        if await _send(u["email"], *noel_expiry_email(u, datetime.fromisoformat(u["plan_expires_at"]))):
+        memories = await year_memories(u)
+        if await _send(u["email"], *noel_expiry_email(u, datetime.fromisoformat(u["plan_expires_at"]), memories)):
             await db.users.update_one({"_id": u["_id"]}, {"$set": {"noel_expiry_reminder_sent_for": u["plan_expires_at"]}})
             sent += 1
     logger.info(f"[subscription] rappels fin de carte de Noël envoyés : {sent}")
