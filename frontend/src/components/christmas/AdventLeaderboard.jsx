@@ -1,12 +1,36 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Trophy } from "lucide-react";
-import { api } from "@/lib/api";
+import { toast } from "sonner";
+import { api, formatError } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
+
+function WinnersVisuals() {
+  const save = async (format) => {
+    try {
+      const { data } = await api.get(`/advent/admin/gagnants.png?format=${format}`, { responseType: "blob" });
+      const url = URL.createObjectURL(data);
+      Object.assign(document.createElement("a"), { href: url, download: `gagnants-avent-${format}.png` }).click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      toast.error(formatError(e?.response?.data?.detail) || "Visuel indisponible");
+    }
+  };
+  return (
+    <div className="mt-3 flex flex-wrap gap-2" data-testid="advent-admin-visuals">
+      {[["carre", "Visuel carré"], ["story", "Visuel story"]].map(([f, label]) => (
+        <button key={f} type="button" onClick={() => save(f)} data-testid={`advent-admin-visual-${f}`}
+          className="bg-navy text-cream text-sm font-bold px-4 py-2 rounded-full hover:opacity-90">{label} des gagnants</button>
+      ))}
+    </div>
+  );
+}
 
 const MEDALS = ["bg-[#F2C46D] text-[#5A1F1F]", "bg-[#D7DCE3] text-navy", "bg-[#D9A27A] text-[#4A2412]"];
 
 export function AdventLeaderboard({ version }) {
   const [board, setBoard] = useState(null);
+  const { user } = useAuth();
   useEffect(() => { api.get("/advent/leaderboard").then((r) => setBoard(r.data)).catch(() => {}); }, [version]);
   if (!board) return null;
   const done = board.winners.length > 0;
@@ -38,6 +62,7 @@ export function AdventLeaderboard({ version }) {
           {board.me.rank ? `Votre famille : ${board.me.rank}e sur ${board.families} (${board.me.points} pt${board.me.points > 1 ? "s" : ""})` : "Votre famille n'a pas encore de point."}
         </p>
       )}
+      {done && ["admin", "superadmin"].includes(user?.role) && <WinnersVisuals />}
       <Link to="/reglement-avent" className="mt-3 inline-block text-sm underline text-navy/80" data-testid="advent-rules-link">Règlement du jeu</Link>
     </div>
   );

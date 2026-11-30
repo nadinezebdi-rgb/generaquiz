@@ -68,7 +68,7 @@ export function AdventVideo() {
     if (!v.muted) v.play();
   };
   return (
-    <section className="relative overflow-hidden bg-[#13254A] py-16 lg:py-24" data-testid="advent-section">
+    <section id="calendrier" className="relative overflow-hidden bg-[#13254A] py-16 lg:py-24 scroll-mt-20" data-testid="advent-section">
       <ChristmasGarland />
       <Snowfall count={30} />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-10 items-start">

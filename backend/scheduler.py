@@ -66,10 +66,11 @@ def start_scheduler() -> None:
     from subscription import send_renewal_reminders, sync_renewals
     from evening_riddle import prepare_tonight, send_evening_riddle_emails
     from routers.gifts import close_expired_christmas_checkouts, retry_pending_gift_pdfs
-    from routers.advent import run_advent_draw
+    from routers.advent import run_advent_draw, send_advent_reminders
 
     _scheduler = AsyncIOScheduler(timezone="Europe/Paris")
     _schedule(_scheduler, run_advent_draw, hour=21, minute=5, job_id="advent_draw_2026")
+    _schedule(_scheduler, send_advent_reminders, hour=8, minute=0, job_id="advent_morning_reminder")
 
     # -- Génération nocturne (03:00 → 04:30 Paris) ------------------------------
     _schedule(_scheduler, daily_tip_job,             hour=2,  minute=30, job_id="daily_tip_generate")

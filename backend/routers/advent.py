@@ -1,4 +1,8 @@
 """Calendrier de l'Avent 2026 : un défi par jour, points par espace famille, tirage du palmarès le 24 décembre."""
+import asyncio
+import hashlib
+import hmac
+import io
 import logging
 import random
 from datetime import datetime, timezone
@@ -8,11 +12,12 @@ from zoneinfo import ZoneInfo
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
 
 from advent_data import ADVENT_DAYS
-from core import db, get_current_user
+from core import db, get_admin_user, get_current_user, logger as core_logger, FRONTEND_URL, JWT_SECRET, RESEND_API_KEY, SENDER_EMAIL
 
 logger = logging.getLogger("quizdantan")
 router = APIRouter(prefix="/advent", tags=["advent"])
@@ -76,7 +81,8 @@ async def state(user: Optional[dict] = Depends(_optional_user)) -> dict:
     family_points = None
     if user:
         family_points = await db.advent_answers.count_documents({"family_id": family_id_of(user), "year": YEAR, "correct": True})
-    return {"today": today, "days": days, "mine": mine, "logged_in": bool(user), "family_points": family_points}
+    return {"today": today, "days": days, "mine": mine, "logged_in": bool(user), "family_points": family_points,
+            "reminder": bool(user and user.get("advent_email_optin"))}
 
 
 class AdventAnswer(BaseModel):
@@ -149,7 +155,7 @@ async def run_advent_draw(now: Optional[datetime] = None) -> Optional[dict]:
     scores = []
     for s in await _scores():
         owner = await db.users.find_one({"_id": ObjectId(s["_id"])}) if ObjectId.is_valid(s["_id"]) else None
-        if owner and owner.get("role") != "admin" and not owner.get("is_admin"):
+        if owner and owner.get("role") not in ("admin", "superadmin"):
             scores.append({**s, "owner": owner})
     ranked = rank_with_random_ties(scores, random.SystemRandom())
     winners = []
@@ -165,3 +171,76 @@ async def run_advent_draw(now: Optional[datetime] = None) -> Optional[dict]:
     await db.advent_results.update_one({"year": YEAR}, {"$set": {"status": "done", "winners": winners, "participants": len(scores)}})
     logger.info(f"[advent] tirage terminé : {len(winners)} gagnant(s) sur {len(scores)} famille(s)")
     return {"winners": winners}
+
+
+# ------------------------------------------------------------------ rappel du matin (sur abonnement)
+class ReminderPref(BaseModel):
+    enabled: bool
+
+
+@router.put("/reminder")
+async def set_reminder(body: ReminderPref, user: dict = Depends(get_current_user)) -> dict:
+    await db.users.update_one({"_id": user["_id"]}, {"$set": {"advent_email_optin": body.enabled}})
+    return {"advent_email_optin": body.enabled}
+
+
+def _unsub_sig(user_id: str) -> str:
+    return hmac.new(JWT_SECRET.encode(), f"advent-unsub:{user_id}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+@router.get("/desinscription", response_class=HTMLResponse)
+async def unsubscribe(u: str, s: str):
+    from evening_riddle import _page
+    if not ObjectId.is_valid(u) or not hmac.compare_digest(s, _unsub_sig(u)):
+        raise HTTPException(status_code=400, detail="Lien invalide")
+    await db.users.update_one({"_id": ObjectId(u)}, {"$set": {"advent_email_optin": False}})
+    return _page("Désinscription", "<h1 style='font-family:Georgia,serif;color:#1E3A5F'>C'est noté</h1>"
+                 "<p style='font-size:18px'>Vous ne recevrez plus le rappel du calendrier de l'Avent. Vous pouvez le réactiver sous le calendrier.</p>")
+
+
+def reminder_email(user: dict, day: int) -> tuple[str, str]:
+    base = FRONTEND_URL.rstrip("/")
+    uid = str(user["_id"])
+    unsub = f"{base}/api/advent/desinscription?u={uid}&s={_unsub_sig(uid)}"
+    q = ADVENT_DAYS[day]["q"]
+    html = (f"<div style='font-family:Arial,sans-serif;color:#1A2530;max-width:560px;margin:auto;font-size:17px;line-height:1.55'>"
+            f"<p style='color:#9E2F2F;font-weight:bold;text-transform:uppercase;letter-spacing:1px;font-size:13px'>Le grand calendrier de l'Avent · {day} décembre</p>"
+            f"<h2 style='font-family:Georgia,serif;color:#1E3A5F;font-size:26px'>Votre case du jour est ouverte !</h2>"
+            f"<p>Bonjour {escape(user.get('name') or '')},</p>"
+            f"<p style='font-size:19px;background:#F4F1DE;border-radius:16px;padding:14px 18px'><strong>Le défi :</strong> {escape(q)}</p>"
+            f"<p>Répondez aujourd'hui pour faire gagner 1 point à votre famille. À gagner le 24 décembre : des cartes cadeaux GénéraQuiz.</p>"
+            f"<p style='margin:24px 0'><a href='{base}/#calendrier' style='background:#9E2F2F;color:#fff;padding:12px 24px;border-radius:999px;"
+            f"text-decoration:none;font-weight:bold'>Ouvrir ma case</a></p>"
+            f"<p style='font-size:13px'>Vous recevez cet e-mail car vous avez activé le rappel du calendrier. "
+            f"<a href='{unsub}' style='color:#1A2530'>Ne plus le recevoir</a></p></div>")
+    return f"🎄 Case n°{day} : votre défi du jour est ouvert", html
+
+
+async def send_advent_reminders() -> dict:
+    import resend
+    day = advent_today()
+    if not 1 <= day <= 24 or not RESEND_API_KEY:
+        return {"sent": 0}
+    sent = 0
+    async for u in db.users.find({"advent_email_optin": True, "advent_reminder_sent_day": {"$ne": f"{YEAR}-12-{day:02d}"}}):
+        subject, html = reminder_email(u, day)
+        try:
+            await asyncio.to_thread(resend.Emails.send, {"from": SENDER_EMAIL, "to": [u["email"]], "subject": subject, "html": html})
+            await db.users.update_one({"_id": u["_id"]}, {"$set": {"advent_reminder_sent_day": f"{YEAR}-12-{day:02d}"}})
+            sent += 1
+        except Exception as e:
+            core_logger.warning(f"[advent] rappel impossible à {u['email']} : {e}")
+    core_logger.info(f"[advent] rappels du matin envoyés : {sent}")
+    return {"sent": sent}
+
+
+# ------------------------------------------------------------------ visuel « Les gagnants de l'Avent » (admin)
+@router.get("/admin/gagnants.png")
+async def winners_visual(format: str = "carre", _: dict = Depends(get_admin_user)) -> StreamingResponse:
+    from advent_winners_visual import render_winners
+    result = await db.advent_results.find_one({"year": YEAR})
+    if not result or not result.get("winners"):
+        raise HTTPException(status_code=404, detail="Le tirage n'a pas encore eu lieu (24 décembre, 21 h).")
+    png = await asyncio.to_thread(render_winners, result["winners"], format == "story")
+    return StreamingResponse(io.BytesIO(png), media_type="image/png", headers={
+        "Content-Disposition": f'attachment; filename="gagnants-avent-generaquiz-{"story" if format == "story" else "carre"}.png"'})

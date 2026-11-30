@@ -75,6 +75,33 @@ function DayChallenge({ day, state, onAnswered }) {
   );
 }
 
+function ReminderToggle({ initial }) {
+  const [on, setOn] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const toggle = async () => {
+    setBusy(true);
+    try {
+      await api.put("/advent/reminder", { enabled: !on });
+      setOn(!on);
+      toast.success(!on ? "Vous recevrez un rappel chaque matin à 8 h" : "Rappel du matin désactivé");
+    } catch (e) {
+      toast.error(formatError(e?.response?.data?.detail));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-white/10 px-4 py-3 text-cream">
+      <span className="text-sm font-semibold">Recevoir chaque matin un e-mail « Votre case du jour est ouverte »</span>
+      <button type="button" role="switch" aria-checked={on} aria-label="Rappel du calendrier par e-mail" disabled={busy} onClick={toggle}
+        data-testid="advent-reminder-toggle"
+        className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${on ? "bg-[#F2C46D]" : "bg-white/30"} ${busy ? "opacity-60" : ""}`}>
+        <span className={`inline-block h-6 w-6 transform rounded-full bg-white shadow transition-transform ${on ? "translate-x-7" : "translate-x-1"}`} />
+      </button>
+    </div>
+  );
+}
+
 export function AdventCalendar() {
   const [state, setState] = useState(null);
   const [day, setDay] = useState(null);
@@ -114,6 +141,7 @@ export function AdventCalendar() {
           {state.family_points !== null && ` · Votre famille : ${state.family_points} point${state.family_points > 1 ? "s" : ""}`}
         </p>
       </div>
+      {state.logged_in && today <= 24 && <ReminderToggle initial={state.reminder} />}
       <AdventLeaderboard version={version} />
       <Dialog open={day !== null} onOpenChange={(v) => !v && setDay(null)}>
         <DialogContent className="max-w-md bg-cream" data-testid="advent-dialog">
