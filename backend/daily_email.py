@@ -271,6 +271,7 @@ async def send_expiration_emails() -> dict:
     cursor = db.users.find({
         "plan": "premium",
         "plan_auto_renew": {"$ne": True},
+        "plan_package_id": {"$nin": ["solo_yearly_noel", "famille_v2_yearly_noel"]},  # rappel unique J-30 dédié
         "plan_expires_at": {"$gte": window_start_iso, "$lt": window_end_iso},
     })
     async for user in cursor:

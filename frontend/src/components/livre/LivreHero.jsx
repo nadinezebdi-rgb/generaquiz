@@ -1,25 +1,54 @@
 import { useState } from "react";
-import { Printer } from "lucide-react";
+import { toast } from "sonner";
+import { Loader2, Printer } from "lucide-react";
 
 const BRAND = `${process.env.REACT_APP_BACKEND_URL}/api/static/livre_brand`;
 
 function PosterDownload({ defaultName }) {
   const [prenom, setPrenom] = useState(defaultName === "Vous" ? "" : defaultName);
-  const href = `${process.env.REACT_APP_BACKEND_URL}/api/livre/affiche.pdf?prenom=${encodeURIComponent(prenom.trim())}`;
+  const [busy, setBusy] = useState(false);
+  const bad = [...new Set([...prenom].filter((ch) => ch.codePointAt(0) > 255))];
+  const download = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/livre/affiche.pdf?prenom=${encodeURIComponent(prenom.trim())}`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.detail || "L'affiche n'a pas pu être préparée, réessayez dans un instant.");
+        return;
+      }
+      const url = URL.createObjectURL(await res.blob());
+      const a = Object.assign(document.createElement("a"), { href: url, download: "affiche-livre-de-vie-generaquiz.pdf" });
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error("Connexion impossible, vérifiez votre internet puis réessayez.");
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
-    <div className="mt-6 flex flex-col sm:flex-row sm:items-end gap-3" data-testid="livre-poster">
-      <label className="flex flex-col gap-1 text-navy font-semibold">
-        Prénom sur la couverture de l&apos;affiche
-        <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={24} placeholder="Jean-Jacques"
-          className="bg-white border-2 border-cream-dark rounded-full px-4 py-2.5 min-h-[48px] text-base focus:outline-none focus:border-navy"
-          data-testid="livre-poster-name-input" />
-      </label>
-      <a href={href} download
-        className="inline-flex items-center justify-center gap-2 bg-navy text-cream font-bold px-5 py-3 rounded-full hover:bg-navy-dark transition-colors min-h-[48px]"
-        data-testid="livre-poster-download">
-        <Printer className="w-5 h-5" /> Télécharger l&apos;affiche à imprimer
-      </a>
-      <p className="text-sm text-navy/70 sm:pb-3">Format A4, pour votre club ou votre résidence.</p>
+    <div className="mt-6" data-testid="livre-poster">
+      <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+        <label className="flex flex-col gap-1 text-navy font-semibold">
+          Prénom sur la couverture de l&apos;affiche
+          <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={24} placeholder="Jean-Jacques"
+            aria-invalid={bad.length > 0} aria-describedby="poster-name-help"
+            className={`bg-white border-2 rounded-full px-4 py-2.5 min-h-[48px] text-base focus:outline-none ${bad.length ? "border-bordeaux" : "border-cream-dark focus:border-navy"}`}
+            data-testid="livre-poster-name-input" />
+        </label>
+        <button type="button" onClick={download} disabled={busy || bad.length > 0}
+          className="inline-flex items-center justify-center gap-2 bg-navy text-cream font-bold px-5 py-3 rounded-full hover:bg-navy-dark transition-colors min-h-[48px] disabled:opacity-50"
+          data-testid="livre-poster-download">
+          {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Printer className="w-5 h-5" />} Télécharger l&apos;affiche à imprimer
+        </button>
+      </div>
+      <p id="poster-name-help" role={bad.length ? "alert" : undefined}
+        className={`mt-2 text-sm ${bad.length ? "text-bordeaux font-bold" : "text-navy/70"}`} data-testid="livre-poster-help">
+        {bad.length
+          ? `Le caractère ${bad.slice(0, 3).join(" ")} ne peut pas être imprimé. Utilisez les lettres de l'alphabet français (accents compris).`
+          : "Format A4, pour votre club ou votre résidence."}
+      </p>
     </div>
   );
 }

@@ -5,9 +5,6 @@ from datetime import datetime, timezone
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from emergentintegrations.payments.stripe.checkout import (
-    StripeCheckout, CheckoutSessionRequest, CheckoutSessionResponse, CheckoutStatusResponse,
-)
 
 from core import (
     db, logger, STRIPE_API_KEY, STRIPE_WEBHOOK_SECRET, PACKAGES, get_current_user, CheckoutCreate,
@@ -105,24 +102,21 @@ async def stripe_webhook(request: Request):
 
     if not STRIPE_WEBHOOK_SECRET:
         raise HTTPException(status_code=400, detail="Signature Stripe invalide")
-    host_url = str(request.base_url)
-    webhook_url = f"{host_url.rstrip('/')}/api/webhook/stripe"
-    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-    try:
-        evt = await stripe_checkout.handle_webhook(body, sig)
-    except Exception as e:
-        logger.error(f"Stripe webhook error: {e}")
-        return {"ok": False}
-    if evt.payment_status == "paid":
-        tx = await db.payment_transactions.find_one({"session_id": evt.session_id})
-        if tx and tx.get("gift"):
-            from routers.gifts import fulfill_gift_transaction, _confirm_gift_order
-            confirmed = await _confirm_gift_order(tx)
-            if confirmed:
-                await fulfill_gift_transaction(confirmed)
-            await db.payment_transactions.update_one({"session_id": evt.session_id},
-                                                      {"$set": {"payment_status": "paid", "status": "complete"}})
-        elif tx and tx["payment_status"] != "paid":
-            from subscription import activate_from_session
-            await activate_from_session(evt.session_id)
+    try:  # signature Stripe obligatoire : un avis non signé ou falsifié est refusé
+        event = stripe.Webhook.construct_event(body, sig, STRIPE_WEBHOOK_SECRET)
+    except Exception:
+        logger.warning("[webhook] signature Stripe invalide, avis refusé")
+        raise HTTPException(status_code=400, detail="Signature Stripe invalide")
+    if event.get("type") not in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+        return {"ok": True}
+    session_id = ((event.get("data") or {}).get("object") or {}).get("id")
+    tx = await db.payment_transactions.find_one({"session_id": session_id}) if session_id else None
+    if tx and tx.get("gift"):
+        from routers.gifts import fulfill_gift_transaction, _confirm_gift_order
+        confirmed = await _confirm_gift_order(tx)  # relit la session chez Stripe
+        if confirmed:
+            await fulfill_gift_transaction(confirmed)
+    elif tx and tx["payment_status"] != "paid":
+        from subscription import activate_from_session
+        await activate_from_session(session_id)  # relit la session chez Stripe et exige « payé »
     return {"ok": True}

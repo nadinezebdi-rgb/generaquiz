@@ -106,6 +106,16 @@ async def activate_from_session(session_id: str) -> None:
         logger.error(f"[subscription] activation impossible pour {session_id}")
         return
     sess = await asyncio.to_thread(_stripe().checkout.Session.retrieve, session_id)  # erreur → réessai au prochain appel
+    if sess.get("status") != "complete" or sess.get("payment_status") not in ("paid", "no_payment_required"):
+        logger.warning(f"[subscription] session {session_id} non payée ({sess.get('payment_status')}) : activation refusée")
+        return
+    meta = sess.get("metadata") or {}
+    if meta.get("user_id") not in (None, tx["user_id"]) or meta.get("package_id") not in (None, tx.get("package_id")):
+        logger.error(f"[subscription] session {session_id} ne correspond pas à la transaction : activation refusée")
+        return
+    if pkg.get("promo") and sess.get("amount_total") is not None and sess["amount_total"] < round(pkg["amount"] * 100):
+        logger.error(f"[subscription] montant payé insuffisant pour {session_id} : activation refusée")
+        return
     sub_id, customer_id = sess.get("subscription"), sess.get("customer")
     one_time = bool(pkg.get("promo"))
     if not sub_id and not SIMULATED and not one_time:
