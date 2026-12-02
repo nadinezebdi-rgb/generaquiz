@@ -75,7 +75,7 @@ def create_checkout_session(pkg: dict, package_id: str, user: dict, origin: str)
     name = TIER_NAME[pkg["tier"]]
     kwargs = dict(mode="subscription", locale="fr", customer_email=user["email"],
                   success_url=f"{origin}/app/success?session_id={{CHECKOUT_SESSION_ID}}",
-                  cancel_url=f"{origin}/app/pricing",
+                  cancel_url=f"{origin}/tarifs",
                   metadata={"user_id": str(user["_id"]), "package_id": package_id},
                   custom_text={"submit": {"message": summary_text(pkg)[:1000]}})
     if pkg.get("promo"):
@@ -310,7 +310,7 @@ def noel_expiry_email(user: dict, ends_at: datetime, memories: dict | None = Non
             f"{_memories_html(memories or {})}"
             f"<p>Rien ne sera prélevé automatiquement. Pour continuer à jouer et à écrire votre Livre de Vie, "
             f"choisissez simplement une formule mensuelle ou annuelle :</p>"
-            f"<p><a href='{FRONTEND_URL}/app/pricing' style='background:#E07A5F;color:#fff;padding:12px 24px;border-radius:999px;"
+            f"<p><a href='{FRONTEND_URL}/tarifs' style='background:#E07A5F;color:#fff;padding:12px 24px;border-radius:999px;"
             f"text-decoration:none;font-weight:bold'>Voir les formules</a></p>"
             f"<p>Vos souvenirs et votre progression restent conservés.</p>")
     return f"Votre carte GénéraQuiz se termine le {fr_date(ends_at)}", _mail("Encore 30 jours de jeux", body)

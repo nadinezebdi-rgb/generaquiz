@@ -100,7 +100,7 @@ export default function Dashboard() {
               </p>
               {!isPremium && (
                 <Link
-                  to="/app/pricing"
+                  to="/tarifs"
                   data-testid="dashboard-upgrade-cta"
                   className="inline-flex items-center gap-2 bg-mustard hover:bg-mustard-dark text-navy font-bold px-6 py-3 rounded-full transition"
                 >

@@ -383,7 +383,7 @@ export default function DailyQuiz() {
                       </p>
                       <button
                         data-testid="daily-premium-cta"
-                        onClick={() => navigate(user ? "/app/pricing" : "/register")}
+                        onClick={() => navigate(user ? "/tarifs" : "/register")}
                         className="inline-flex items-center gap-2 bg-mustard hover:bg-mustard-dark text-navy font-bold px-6 py-3 rounded-full transition"
                       >
                         Découvrir Premium <Sparkles className="w-4 h-4" />

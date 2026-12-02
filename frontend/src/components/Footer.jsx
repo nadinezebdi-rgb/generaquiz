@@ -23,6 +23,12 @@ export default function Footer() {
           <ul className="space-y-2 text-cream/80">
             <li><Link to="/" className="hover:text-mustard">Accueil</Link></li>
             <li><Link to="/quiz-du-jour" className="hover:text-mustard">Quiz du Jour</Link></li>
+            <li><Link to="/quiz-personnes-agees" data-testid="footer-quiz-seniors" className="hover:text-mustard">Quiz pour personnes âgées</Link></li>
+            <li><Link to="/tarifs" data-testid="footer-tarifs" className="hover:text-mustard">Tarifs</Link></li>
+            <li><Link to="/decouvrir/livre-de-vie" data-testid="footer-livre" className="hover:text-mustard">Livre de Vie</Link></li>
+            <li><Link to="/decouvrir/mots-fleches" data-testid="footer-mots-fleches" className="hover:text-mustard">Mots fléchés</Link></li>
+            <li><Link to="/decouvrir/charades" data-testid="footer-charades" className="hover:text-mustard">Charades</Link></li>
+            <li><Link to="/decouvrir/atelier" data-testid="footer-atelier" className="hover:text-mustard">Atelier Mémoire</Link></li>
             <li><Link to="/pourquoi" data-testid="footer-pourquoi" className="hover:text-mustard">Pourquoi ça marche</Link></li>
             <li><Link to="/bien-vieillir" data-testid="footer-bien-vieillir" className="hover:text-mustard">Bien vieillir</Link></li>
             <li><Link to="/ehpad" data-testid="footer-ehpad" className="hover:text-mustard">Pour les EHPAD</Link></li>

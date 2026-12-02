@@ -61,7 +61,7 @@ export function ChristmasOffer({ onChoose, testPrefix = "pricing" }) {
             Carte {o.nom} · {fmt(o.prix, { integer: true })}
           </button>
         ) : (
-          <Link key={o.id} to={`/app/pricing?pkg=${o.packageId}`} className={cta} data-testid={`${testPrefix}-noel-cta-${o.id}`}>
+          <Link key={o.id} to={`/tarifs?pkg=${o.packageId}`} className={cta} data-testid={`${testPrefix}-noel-cta-${o.id}`}>
             Carte {o.nom} · {fmt(o.prix, { integer: true })}
           </Link>
         ))}

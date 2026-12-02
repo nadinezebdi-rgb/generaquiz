@@ -28,7 +28,7 @@ export async function startCheckout(packageId, { onError, acceptTerms = false } 
     if (status === 401 || status === 403) {
       // Pas connecté : on garde le forfait choisi pour le reprendre.
       try { sessionStorage.setItem("pending_checkout_package", packageId); } catch { /* storage bloqué */ }
-      window.location.href = `/register?next=/app/pricing&pkg=${encodeURIComponent(packageId)}`;
+      window.location.href = `/register?next=/tarifs&pkg=${encodeURIComponent(packageId)}`;
       return;
     }
     onError?.(formatError(err?.response?.data?.detail));

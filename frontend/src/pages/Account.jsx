@@ -331,7 +331,7 @@ export default function Account() {
                 Vous utilisez la formule <strong>Découverte</strong> (gratuite, 5 questions par quiz).
               </p>
               <Link
-                to="/app/pricing"
+                to="/tarifs"
                 data-testid="account-upgrade"
                 className="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-bold px-5 py-3 rounded-full shadow-warm"
               >

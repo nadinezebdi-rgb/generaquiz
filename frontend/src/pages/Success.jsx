@@ -88,7 +88,7 @@ export default function Success() {
             <AlertCircle className="w-16 h-16 text-[#D9534F] mx-auto mb-4" />
             <h1 className="font-display text-3xl font-extrabold text-navy mb-3">Session expirée</h1>
             <p className="text-navy/70 mb-6">Veuillez réessayer le paiement.</p>
-            <Link to="/app/pricing" className="bg-terracotta text-white font-bold px-6 py-3 rounded-full">
+            <Link to="/tarifs" className="bg-terracotta text-white font-bold px-6 py-3 rounded-full">
               Retour aux tarifs
             </Link>
           </div>

@@ -35,6 +35,9 @@ import Contact from "@/pages/Contact";
 import VerifyEmail from "@/pages/VerifyEmail";
 import CGV from "@/pages/legal/CGV";
 import ReglementAvent from "@/pages/legal/ReglementAvent";
+import QuizSeniors from "@/pages/QuizSeniors";
+import GameShowcase from "@/pages/GameShowcase";
+import { useRouteSeo } from "@/lib/seo";
 import Confidentialite from "@/pages/legal/Confidentialite";
 import AdminReports from "@/pages/AdminReports";
 import AdminAnalytics from "@/pages/AdminAnalytics";
@@ -146,6 +149,16 @@ function AdminAccessDenied({ role, requireSuperadmin = false }) {
   );
 }
 
+function RouteSeo() {
+  useRouteSeo(useLocation().pathname);
+  return null;
+}
+
+function PricingRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/tarifs${search}`} replace />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -154,6 +167,7 @@ export default function App() {
         <Toaster richColors position="top-right" />
         <ConsentBanner />
         <VisitorProgressSync />
+        <RouteSeo />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
@@ -174,7 +188,12 @@ export default function App() {
           <Route path="/quiz-bien-vieillir" element={<BienVieillirShowcase />} />
           <Route path="/conseils-bien-vieillir" element={<ConseilsArchive />} />
           <Route path="/conseils-bien-vieillir/:dateKey" element={<ConseilsArchive />} />
+          {["livre-de-vie", "mots-fleches", "charades", "atelier"].map((g) => (
+            <Route key={g} path={`/decouvrir/${g}`} element={<GameShowcase game={g} />} />
+          ))}
           <Route path="/decouvrir/:categoryId" element={<ThemeShowcase />} />
+          <Route path="/quiz-personnes-agees" element={<QuizSeniors />} />
+          <Route path="/tarifs" element={<Pricing />} />
           <Route path="/livre/coop/:code" element={<div className="ph-mask"><LivreCoop /></div>} />
           <Route
             path="/app/atelier"
@@ -280,7 +299,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/app/pricing" element={<Pricing />} />
+          <Route path="/app/pricing" element={<PricingRedirect />} />
           <Route
             path="/app/success"
             element={

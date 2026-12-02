@@ -231,7 +231,7 @@ def _build_expiration_email_html(name: str, expires_label: str, pricing_url: str
 async def _send_expiration_one(user: dict, expires_at: datetime) -> bool:
     name = user.get("name") or user.get("email", "").split("@")[0]
     expires_label = expires_at.astimezone(PARIS_TZ).strftime("%d %B %Y")
-    pricing_url = f"{FRONTEND_URL}/app/pricing"
+    pricing_url = f"{FRONTEND_URL}/tarifs"
     html = _build_expiration_email_html(name, expires_label, pricing_url)
     try:
         await asyncio.to_thread(resend.Emails.send, {

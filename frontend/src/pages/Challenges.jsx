@@ -58,7 +58,7 @@ export default function Challenges() {
             </Link>
           ) : (
             <Link
-              to="/app/pricing"
+              to="/tarifs"
               data-testid="challenges-upgrade-cta"
               className="inline-flex items-center gap-2 bg-mustard hover:bg-mustard-dark text-navy font-bold px-6 py-4 rounded-full transition"
             >
@@ -201,7 +201,7 @@ export default function Challenges() {
             {/* Overlay CTA sous les 2 cards démo */}
             <div className="md:col-span-2 -mt-2 flex items-center justify-center">
               <Link
-                to="/app/pricing"
+                to="/tarifs"
                 data-testid="challenges-demo-upgrade"
                 className="inline-flex items-center gap-2 bg-mustard hover:bg-mustard-dark text-navy font-bold px-6 py-4 rounded-full shadow-warm transition"
               >

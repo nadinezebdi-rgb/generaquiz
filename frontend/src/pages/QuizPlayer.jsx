@@ -99,7 +99,7 @@ export default function QuizPlayer() {
           <h1 className="font-display text-3xl font-extrabold text-navy mb-3">Vos 5 questions du jour sont jouées</h1>
           <p className="text-navy text-lg mb-6">Revenez demain pour 5 nouvelles questions, ou passez Premium pour jouer sans limite.</p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Link to="/app/pricing" data-testid="quiz-daily-limit-upgrade" className="bg-terracotta text-white font-bold px-6 py-3 rounded-full hover:bg-terracotta-dark transition-colors">Passer Premium</Link>
+            <Link to="/tarifs" data-testid="quiz-daily-limit-upgrade" className="bg-terracotta text-white font-bold px-6 py-3 rounded-full hover:bg-terracotta-dark transition-colors">Passer Premium</Link>
             <Link to="/app/dashboard" className="bg-navy text-cream font-bold px-6 py-3 rounded-full hover:bg-navy-dark transition-colors">Retour au tableau de bord</Link>
           </div>
         </main>
@@ -281,7 +281,7 @@ export default function QuizPlayer() {
             )}
           </div>
           {!is_premium && (
-            <Link to="/app/pricing" className="hidden md:inline-flex items-center gap-2 bg-mustard hover:bg-mustard-dark text-navy font-bold px-4 py-2 rounded-full text-sm">
+            <Link to="/tarifs" className="hidden md:inline-flex items-center gap-2 bg-mustard hover:bg-mustard-dark text-navy font-bold px-4 py-2 rounded-full text-sm">
               <Crown className="w-4 h-4" /> Plus de questions
             </Link>
           )}
@@ -583,7 +583,7 @@ export default function QuizPlayer() {
                     Passez en <strong>Premium</strong> pour 30 questions et toutes les activités.
                   </p>
                   <Link
-                    to="/app/pricing"
+                    to="/tarifs"
                     data-testid="quiz-upgrade"
                     className="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-bold px-6 py-3 rounded-full shadow-warm"
                   >

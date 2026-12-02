@@ -285,7 +285,7 @@ export default function Landing() {
 
           <div className="text-center mb-14">
             <Link
-              to="/app/pricing"
+              to="/tarifs"
               data-testid="landing-see-all-pricing"
               className="inline-flex items-center gap-2 bg-navy text-cream font-bold px-6 py-3 rounded-full hover:bg-navy-dark transition text-center"
             >
@@ -329,7 +329,7 @@ function LandingPlanCard({ plan, period }) {
         ))}
       </ul>
       <Link
-        to={plan.ctaTo || `/app/pricing?periode=${period}`}
+        to={plan.ctaTo || `/tarifs?periode=${period}`}
         data-testid={`landing-plan-cta-${plan.id}`}
         className={`w-full inline-flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-full transition-colors min-h-[52px] ${featured ? "bg-terracotta text-white hover:bg-terracotta-dark" : "bg-navy text-cream hover:bg-navy-dark"}`}
       >

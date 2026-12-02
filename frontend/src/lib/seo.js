@@ -116,3 +116,26 @@ export function useSeo({ title, description, canonical, keywords, image, jsonLd,
 }
 
 export default useSeo;
+
+const SITE_URL = "https://generaquiz.fr";
+const NOINDEX = [/^\/register/, /^\/login/, /^\/forgot-password/, /^\/reset-password/, /^\/verifier-email/, /^\/app\//, /^\/defi\//, /^\/livre\/coop/];
+
+/** Canonical sans paramètres sur chaque page + noindex sur les pages de compte (à monter une fois dans le routeur). */
+export function useRouteSeo(pathname) {
+  useEffect(() => {
+    const clean = pathname.length > 1 ? pathname.replace(/\/+$/, "") : "/";
+    setCanonical(`${SITE_URL}${clean}`);
+    let robots = document.head.querySelector('meta[name="robots"][data-route-seo]');
+    if (NOINDEX.some((re) => re.test(clean))) {
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.setAttribute("name", "robots");
+        robots.dataset.routeSeo = "true";
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute("content", "noindex, follow");
+    } else if (robots) {
+      robots.remove();
+    }
+  }, [pathname]);
+}

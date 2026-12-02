@@ -7,6 +7,9 @@ User-agent: *
 Allow: /
 Allow: /pourquoi
 Allow: /quiz-du-jour
+Allow: /quiz-personnes-agees
+Allow: /tarifs
+Allow: /reglement-avent
 Allow: /ehpad
 Allow: /voyages-france
 Allow: /bien-vieillir

@@ -9,6 +9,7 @@ import { PeriodToggle, PromoHeader, PlanPrice, CheckoutRecap, ChristmasOffer } f
 import ProPricing from "@/components/ProPricing";
 import PrintedBookPricing from "@/components/PrintedBookPricing";
 import { useAuth } from "@/contexts/AuthContext";
+import { useSeo } from "@/lib/seo";
 
 /**
  * Pricing — Nouvelle grille tarifaire GénéraQuiz.
@@ -25,6 +26,19 @@ export default function Pricing() {
   const [recapPkg, setRecapPkg] = useState(null);
   const closeRecap = useCallback(() => setRecapPkg(null), []);
   const { user, loading } = useAuth();
+  useSeo({
+    title: "Tarifs GénéraQuiz : Découverte gratuite, Solo et Famille",
+    description: "Découverte gratuite, Solo 6,90 €/mois ou 69 €/an, Famille 9,90 €/mois ou 99 €/an (1 bénéficiaire + 2 proches). Sans engagement, résiliable à tout moment.",
+    canonical: "https://generaquiz.fr/tarifs",
+    jsonLd: {
+      "@context": "https://schema.org", "@type": "Product", name: "GénéraQuiz", brand: { "@type": "Brand", name: "GénéraQuiz" },
+      description: "Quiz de culture et de souvenirs pour seniors et familles, Livre de Vie.",
+      offers: PLANS.filter((p) => p.mensuel).flatMap((p) => [
+        { "@type": "Offer", name: `${p.nom} mensuel`, price: p.mensuel, priceCurrency: "EUR", url: "https://generaquiz.fr/tarifs" },
+        { "@type": "Offer", name: `${p.nom} annuel`, price: p.annuel, priceCurrency: "EUR", url: "https://generaquiz.fr/tarifs" },
+      ]),
+    },
+  });
 
   // Reprise du checkout après connexion / inscription : si un pkg est en attente
   // (URL ?pkg=... ou sessionStorage), on relance dès que l'utilisateur est
