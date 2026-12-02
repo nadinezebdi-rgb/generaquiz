@@ -1,0 +1,338 @@
+{
+ "siteUrl": "https://generaquiz.fr",
+ "ogImage": "https://generaquiz.fr/og-generaquiz.png",
+ "pages": [
+  {
+   "path": "/",
+   "title": "GénéraQuiz — Le jeu de quiz qui rapproche les générations",
+   "description": "Quiz de culture et de souvenirs pour seniors et familles : chansons d'antan, cinéma, années 60 à 2010. Grands caractères, Quiz du Jour gratuit, Livre de Vie.",
+   "h1": "Le jeu de quiz qui rapproche les générations",
+   "text": [
+    "GénéraQuiz propose des quiz de culture et de souvenirs à jouer seul, en famille ou en animation : chansons d'antan, cinéma, objets d'autrefois, histoire de France, années 60, 80, 90 et 2010.",
+    "Les questions sont faciles à lire, en grands caractères et sans chronomètre stressant. Le Quiz du Jour est gratuit chaque jour.",
+    "Avec le Livre de Vie, vos souvenirs deviennent un livre à transmettre à vos proches."
+   ]
+  },
+  {
+   "path": "/tarifs",
+   "title": "Tarifs GénéraQuiz : Découverte gratuite, Solo et Famille",
+   "description": "Découverte gratuite, Solo 6,90 €/mois ou 69 €/an, Famille 9,90 €/mois ou 99 €/an (1 bénéficiaire + 2 proches). Sans engagement, résiliable à tout moment.",
+   "h1": "Nos tarifs : simples et sans engagement",
+   "text": [
+    "Découverte : gratuit, avec le Quiz du Jour chaque jour.",
+    "Solo : 6,90 € par mois ou 69 € par an, tous les quiz, jeux et le Livre de Vie.",
+    "Famille : 9,90 € par mois ou 99 € par an, pour 1 bénéficiaire et 2 proches invités.",
+    "Résiliable à tout moment depuis votre compte."
+   ]
+  },
+  {
+   "path": "/quiz-personnes-agees",
+   "title": "Quiz gratuit pour personnes âgées : questions de culture et de souvenirs | GénéraQuiz",
+   "description": "Quiz gratuit pour personnes âgées et seniors : chansons d'antan, cinéma, années 60, objets d'autrefois. Grands caractères, sans chronomètre, seul, en famille ou en EHPAD.",
+   "h1": "Quiz gratuit pour personnes âgées",
+   "text": [
+    "Des questions faciles à lire sur les chansons, le cinéma, les objets d'autrefois et l'histoire de France, pour jouer seul, en famille ou en animation.",
+    "Le Quiz du Jour (5 questions) est gratuit, sans carte bancaire.",
+    "Exemple : qui chantait « La Mer » en 1946 ? Édith Piaf, Charles Trenet, Jacques Brel ou Georges Brassens ? Réponse : Charles Trenet."
+   ]
+  },
+  {
+   "path": "/quiz-du-jour",
+   "title": "Quiz du Jour gratuit : 5 questions de culture et de souvenirs | GénéraQuiz",
+   "description": "Chaque jour, 5 nouvelles questions gratuites sur les chansons, le cinéma, l'histoire et la vie d'autrefois. Sans inscription, en grands caractères, à jouer en famille.",
+   "h1": "Le Quiz du Jour gratuit",
+   "text": [
+    "Chaque jour, 5 nouvelles questions de culture et de souvenirs, gratuites et sans inscription.",
+    "Comparez votre score avec vos proches et revenez demain pour une nouvelle série."
+   ]
+  },
+  {
+   "path": "/ehpad",
+   "title": "Quiz pour EHPAD et clubs seniors : animations clés en main | GénéraQuiz",
+   "description": "Quiz pour EHPAD, résidences seniors et clubs : questions faciles en grands caractères, à projeter sur grand écran, sur la musique, le cinéma et la vie d'autrefois.",
+   "h1": "Des quiz pour animer votre EHPAD ou votre club senior",
+   "text": [
+    "Des quiz faciles et chaleureux à projeter sur grand écran pour animer un groupe : chansons d'antan, cinéma, objets d'autrefois, régions de France.",
+    "Une offre dédiée aux établissements permet de jouer avec plusieurs résidents et de suivre les séances."
+   ]
+  },
+  {
+   "path": "/offrir",
+   "title": "Offrir GénéraQuiz : carte cadeau pour parents et grands-parents",
+   "description": "Offrez une année de quiz, de jeux et de souvenirs à partager : carte cadeau GénéraQuiz Solo ou Famille, envoyée par e-mail ou à imprimer, avec votre message.",
+   "h1": "Offrir GénéraQuiz à un proche",
+   "text": [
+    "Une carte cadeau à imprimer ou à envoyer par e-mail, avec votre message personnel.",
+    "Formule Solo ou Famille, valable 12 mois, activée par la personne qui la reçoit."
+   ]
+  },
+  {
+   "path": "/contact",
+   "title": "Contact — Écrire à l'équipe GénéraQuiz",
+   "description": "Une question, une idée ou un souci avec votre compte ? Écrivez à l'équipe GénéraQuiz grâce au formulaire de contact : nous répondons rapidement, en français.",
+   "h1": "Nous écrire",
+   "text": [
+    "Une question, une idée de quiz ou un souci avec votre compte ? Écrivez-nous : nous répondons rapidement."
+   ]
+  },
+  {
+   "path": "/pourquoi",
+   "title": "Pourquoi les quiz de souvenirs font du bien | GénéraQuiz",
+   "description": "Mémoire, lien social, plaisir de transmettre : pourquoi les quiz de souvenirs stimulent les seniors et rapprochent les générations autour d'une même passion.",
+   "h1": "Pourquoi ça marche",
+   "text": [
+    "Les quiz de souvenirs font travailler la mémoire, lancent la conversation et rapprochent les générations."
+   ]
+  },
+  {
+   "path": "/conseils-bien-vieillir",
+   "title": "Conseils pour bien vieillir : un conseil santé chaque jour | GénéraQuiz",
+   "description": "Chaque jour, Lucette partage un conseil simple et vérifié pour bien vieillir : alimentation, sommeil, mémoire, activité physique et lien social.",
+   "h1": "Les conseils de Lucette",
+   "text": [
+    "Un conseil santé simple chaque matin pour bien vieillir. Il ne remplace pas l'avis de votre médecin."
+   ]
+  },
+  {
+   "path": "/voyages-france",
+   "title": "Quiz Voyages & régions de France | GénéraQuiz",
+   "description": "Régions, monuments, paysages, traditions et souvenirs de vacances : un quiz pour voyager en France et partager vos plus beaux souvenirs en famille.",
+   "h1": "Quiz Voyages & régions de France",
+   "text": [
+    "Régions, monuments, paysages, traditions et souvenirs de vacances, avec Jeanne la Voyageuse."
+   ]
+  },
+  {
+   "path": "/reglement-avent",
+   "title": "Règlement du calendrier de l'Avent 2026 | GénéraQuiz",
+   "description": "Règlement du jeu gratuit « Le grand calendrier de l'Avent » GénéraQuiz : dates, points par famille, lots (cartes cadeaux Famille et Solo) et tirage du 24 décembre 2026.",
+   "h1": "Règlement du calendrier de l'Avent 2026",
+   "text": [
+    "Jeu gratuit du 1er au 24 décembre 2026, ouvert aux comptes GénéraQuiz."
+   ]
+  },
+  {
+   "path": "/cgu",
+   "title": "Conditions générales d'utilisation | GénéraQuiz",
+   "description": "Conditions générales d'utilisation du site GénéraQuiz : compte, jeux, contenus, données personnelles et responsabilités.",
+   "h1": "Conditions générales d'utilisation",
+   "text": []
+  },
+  {
+   "path": "/cgv",
+   "title": "Conditions générales de vente | GénéraQuiz",
+   "description": "Conditions générales de vente GénéraQuiz : formules Solo et Famille, offre de Noël, cartes cadeaux, paiement, résiliation et droit de rétractation.",
+   "h1": "Conditions générales de vente",
+   "text": []
+  },
+  {
+   "path": "/confidentialite",
+   "title": "Politique de confidentialité (RGPD) | GénéraQuiz",
+   "description": "Comment GénéraQuiz protège vos données personnelles : données collectées, finalités, durée de conservation, cookies et exercice de vos droits RGPD.",
+   "h1": "Politique de confidentialité",
+   "text": []
+  }
+ ],
+ "categories": [
+  [
+   "annees-50-60",
+   "Années 50-60",
+   "Télé, musique, événements et icônes des Trente Glorieuses.",
+   "Robert le Téléspectateur"
+  ],
+  [
+   "chansons",
+   "Chansons d'antan",
+   "Les grands succès d'Édith Piaf à Brassens, en passant par Trenet.",
+   "Yvette la Chanteuse"
+  ],
+  [
+   "cinema",
+   "Cinéma",
+   "Films cultes, acteurs inoubliables et répliques mythiques.",
+   "Marcel le Projectionniste"
+  ],
+  [
+   "objets-antan",
+   "Objets d'antan",
+   "Saurez-vous reconnaître les objets d'autrefois ?",
+   "Mémé Suzanne"
+  ],
+  [
+   "histoire-france",
+   "Histoire de France",
+   "Événements marquants et grands personnages de notre histoire.",
+   "Maître Henri"
+  ],
+  [
+   "cuisine-terroir",
+   "Cuisine & Terroir",
+   "Recettes, produits et traditions des régions de France.",
+   "Chef Bernard"
+  ],
+  [
+   "culture-40-ans",
+   "Années 90-2000",
+   "Pop culture, tech et événements des années 90 et 2000.",
+   "Sophie la Quadra"
+  ],
+  [
+   "culture-70-ans",
+   "Années 60-70",
+   "Culture générale des années 60-70 : société, sciences, monde.",
+   "Pierre le Sage"
+  ],
+  [
+   "annees-80",
+   "Années 80",
+   "Les tubes, la télé et les grands moments des années 80.",
+   "Nathalie la Fluo"
+  ],
+  [
+   "annees-2010",
+   "2010 à aujourd'hui",
+   "Smartphones, séries et événements des quinze dernières années.",
+   "Léo le Connecté"
+  ]
+ ],
+ "games": {
+  "livre-de-vie": {
+   "title": "Livre de Vie : écrire ses souvenirs et les transmettre | GénéraQuiz",
+   "description": "Racontez vos souvenirs par écrit ou à voix haute, chapitre par chapitre, et transformez-les en un Livre de Vie à partager en famille, en PDF ou imprimé.",
+   "h1": [
+    "Votre Livre de Vie,",
+    "un trésor à transmettre"
+   ],
+   "app": "/app/livre",
+   "img": "cover",
+   "intro": "Enfance, école, premier métier, mariage, voyages… Des questions simples vous guident chapitre par chapitre pour raconter votre histoire.",
+   "points": [
+    "Écrivez ou dictez vos souvenirs à voix haute",
+    "Ajoutez des photos et invitez vos proches à compléter",
+    "Téléchargez votre livre en PDF, ou recevez-le imprimé en option"
+   ],
+   "sections": [
+    [
+     "Pour qui ?",
+     "Pour les grands-parents qui ont des histoires à transmettre, et pour les enfants et petits-enfants qui veulent les garder. On peut écrire seul ou à deux, au rythme de chacun."
+    ],
+    [
+     "Comment ça marche ?",
+     "Chaque chapitre propose des questions : « Où êtes-vous né ? », « Quel était votre jeu préféré ? », « Racontez votre premier jour de travail ». Vous répondez par écrit ou à voix haute, et le texte est enregistré automatiquement."
+    ],
+    [
+     "Et à la fin ?",
+     "Vos souvenirs sont rassemblés dans un livre avec une jolie couverture à votre prénom. Vous pouvez le télécharger en PDF selon votre formule, ou commander une version imprimée."
+    ]
+   ]
+  },
+  "mots-fleches": {
+   "title": "Mots fléchés en ligne pour seniors, gros caractères | GénéraQuiz",
+   "description": "Des grilles de mots fléchés faciles à lire en gros caractères, sur des thèmes qui rappellent des souvenirs. Une nouvelle grille chaque jour, sur tablette ou ordinateur.",
+   "h1": [
+    "Mots fléchés",
+    "en gros caractères"
+   ],
+   "app": "/app/mots-fleches",
+   "intro": "Des grilles pensées pour être lisibles et agréables, avec des définitions sur les chansons, le cinéma et la vie d'autrefois.",
+   "points": [
+    "Grilles faciles à lire, sur tablette ou ordinateur",
+    "Des définitions pleines de souvenirs",
+    "Un coup de pouce si une case résiste"
+   ],
+   "sections": [
+    [
+     "Pour qui ?",
+     "Pour les amateurs de mots fléchés qui trouvent les grilles des magazines trop petites, et pour tous ceux qui veulent entretenir leur mémoire en douceur, chaque jour."
+    ],
+    [
+     "Comment on joue ?",
+     "Touchez une case, la définition s'affiche en grand. Tapez votre réponse avec le clavier de l'écran ou de l'ordinateur. Les lettres justes restent en place, et un bouton « coup de pouce » révèle une lettre si besoin."
+    ],
+    [
+     "Des exemples de définitions",
+     "« Chanteur de La Mer » (TRENET), « On y glissait des pièces pour téléphoner » (CABINE), « Dessert des rois » (GALETTE)… Des définitions qui font sourire et réveillent les souvenirs."
+    ],
+    [
+     "Cinq niveaux faciles",
+     "Les grilles commencent très simples puis gagnent quelques mots à chaque niveau. On peut s'arrêter à tout moment et reprendre plus tard."
+    ]
+   ]
+  },
+  "mots-meles": {
+   "title": "Mots mêlés en ligne pour seniors, grilles thématiques | GénéraQuiz",
+   "description": "Des grilles de mots mêlés thématiques à jouer en ligne : chansons, cuisine, objets d'antan. Lettres en gros caractères, idéal pour la concentration et la mémoire.",
+   "h1": [
+    "Mots mêlés",
+    "thématiques"
+   ],
+   "app": "/app/mots-meles",
+   "intro": "Retrouvez les mots cachés dans la grille, à l'horizontale, à la verticale ou en diagonale, sur des thèmes qui parlent à tous.",
+   "points": [
+    "Lettres en gros caractères",
+    "Des thèmes nostalgiques : chansons, cuisine, objets d'antan",
+    "On surligne le mot d'un simple glissement du doigt"
+   ],
+   "sections": [
+    [
+     "Pour qui ?",
+     "Pour tous ceux qui aiment chercher, se concentrer et prendre leur temps. Un jeu calme, idéal après un repas ou en animation."
+    ],
+    [
+     "Comment on joue ?",
+     "La liste des mots à trouver est affichée à côté de la grille. Glissez le doigt ou la souris sur les lettres : le mot trouvé se colore et se raye dans la liste."
+    ]
+   ]
+  },
+  "charades": {
+   "title": "Charades pour seniors : devinettes à jouer en famille | GénéraQuiz",
+   "description": "Des charades amusantes pour exercer sa mémoire et rire en famille : mon premier, mon second, mon tout… Faciles à lire, avec indices et réponses.",
+   "h1": [
+    "Charades",
+    "à deviner en famille"
+   ],
+   "app": "/app/charades",
+   "intro": "« Mon premier est… mon tout est… » : des charades à résoudre seul ou à plusieurs, avec un indice si besoin.",
+   "points": [
+    "De nouvelles charades régulièrement",
+    "Des indices pour ne jamais rester bloqué",
+    "Parfait pour une animation ou un repas de famille"
+   ],
+   "sections": [
+    [
+     "Comment on joue ?",
+     "Lisez la charade, réfléchissez, puis tapez votre réponse. Un indice est disponible, et la réponse s'affiche avec son explication."
+    ],
+    [
+     "Un exemple",
+     "Mon premier miaule, mon second sert à faire cuire la soupe, mon tout se porte sur la tête. Réponse : chat + pot = chapeau !"
+    ]
+   ]
+  },
+  "atelier": {
+   "title": "Atelier Mémoire : raconter un souvenir pas à pas | GénéraQuiz",
+   "description": "L'Atelier Mémoire vous aide à raconter un souvenir en deux étapes simples, avec des questions qui font revenir les détails. Vos textes rejoignent votre Livre de Vie.",
+   "h1": [
+    "Atelier Mémoire :",
+    "un souvenir à la fois"
+   ],
+   "app": "/app/atelier",
+   "intro": "Choisissez un souvenir, répondez à quelques questions douces, et l'atelier vous aide à en faire un joli texte.",
+   "points": [
+    "Deux étapes simples, sans pression",
+    "Des questions qui font revenir les détails",
+    "Vos souvenirs rejoignent votre Livre de Vie"
+   ],
+   "sections": [
+    [
+     "Pour qui ?",
+     "Pour ceux qui ont envie d'écrire mais ne savent pas par où commencer. L'atelier pose les bonnes questions, une à la fois."
+    ],
+    [
+     "Comment ça marche ?",
+     "Choisissez un thème (un repas de fête, une maison d'enfance, un voyage), répondez à quelques questions, puis relisez le texte proposé et modifiez-le à votre goût."
+    ]
+   ]
+  }
+ }
+}

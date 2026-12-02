@@ -3,39 +3,11 @@ import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useSeo } from "@/lib/seo";
+import SEO from "@/content/publicSeo.json";
 
 const BRAND = `${process.env.REACT_APP_BACKEND_URL}/api/static/livre_brand`;
 
-export const GAMES = {
-  "livre-de-vie": {
-    title: "Livre de Vie : écrire ses souvenirs et les transmettre | GénéraQuiz",
-    description: "Racontez vos souvenirs par écrit ou à voix haute, chapitre par chapitre, et transformez-les en un Livre de Vie à partager en famille, en PDF ou imprimé.",
-    h1: ["Votre Livre de Vie,", "un trésor à transmettre"], app: "/app/livre", img: `${BRAND}/cover.webp`,
-    intro: "Enfance, école, premier métier, mariage, voyages… Des questions simples vous guident chapitre par chapitre pour raconter votre histoire.",
-    points: ["Écrivez ou dictez vos souvenirs à voix haute", "Ajoutez des photos et invitez vos proches à compléter", "Téléchargez votre livre en PDF, ou recevez-le imprimé en option"],
-  },
-  "mots-fleches": {
-    title: "Mots fléchés en ligne pour seniors, gros caractères | GénéraQuiz",
-    description: "Des grilles de mots fléchés nouvelles chaque jour, faciles à lire en gros caractères, sur des thèmes qui rappellent des souvenirs. À jouer sur tablette ou ordinateur.",
-    h1: ["Mots fléchés", "en gros caractères"], app: "/app/mots-fleches",
-    intro: "Une nouvelle grille chaque jour, pensée pour être lisible et agréable, avec des définitions sur les chansons, le cinéma et la vie d'autrefois.",
-    points: ["Grilles faciles à lire, sur tablette ou ordinateur", "Des définitions pleines de souvenirs", "Un coup de pouce si une case résiste"],
-  },
-  charades: {
-    title: "Charades pour seniors : devinettes à jouer en famille | GénéraQuiz",
-    description: "Des charades amusantes pour exercer sa mémoire et rire en famille : mon premier, mon second, mon tout… Faciles à lire, avec indices et réponses.",
-    h1: ["Charades", "à deviner en famille"], app: "/app/charades",
-    intro: "« Mon premier est… mon tout est… » : des charades à résoudre seul ou à plusieurs, avec un indice si besoin.",
-    points: ["Une nouvelle série régulièrement", "Des indices pour ne jamais rester bloqué", "Parfait pour une animation ou un repas de famille"],
-  },
-  atelier: {
-    title: "Atelier Mémoire : raconter un souvenir pas à pas | GénéraQuiz",
-    description: "L'Atelier Mémoire vous aide à raconter un souvenir en deux étapes simples, avec des questions qui font revenir les détails. Vos textes rejoignent votre Livre de Vie.",
-    h1: ["Atelier Mémoire :", "un souvenir à la fois"], app: "/app/atelier",
-    intro: "Choisissez un souvenir, répondez à quelques questions douces, et l'atelier vous aide à en faire un joli texte.",
-    points: ["Deux étapes simples, sans pression", "Des questions qui font revenir les détails", "Vos souvenirs rejoignent votre Livre de Vie"],
-  },
-};
+export const GAMES = Object.fromEntries(Object.entries(SEO.games).map(([id, g]) => [id, { ...g, img: g.img ? `${BRAND}/${g.img}.webp` : null }]));
 
 export default function GameShowcase({ game }) {
   const { gameId } = useParams();
@@ -71,6 +43,16 @@ export default function GameShowcase({ game }) {
           </p>
         </div>
         {g.img && <img src={g.img} alt="Couverture d'un Livre de Vie GénéraQuiz" className="w-56 lg:w-64 rounded-xl shadow-[8px_10px_0_rgba(30,58,95,0.25)] mx-auto" loading="lazy" />}
+        {g.sections?.length > 0 && (
+          <div className="md:col-span-2 grid sm:grid-cols-2 gap-5" data-testid="game-showcase-sections">
+            {g.sections.map(([h, p]) => (
+              <section key={h} className="bg-white rounded-3xl border-2 border-cream-dark p-6">
+                <h2 className="font-display text-2xl font-bold">{h}</h2>
+                <p className="mt-2 text-navy/80 text-lg">{p}</p>
+              </section>
+            ))}
+          </div>
+        )}
       </main>
       <Footer />
     </div>

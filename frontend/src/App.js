@@ -188,7 +188,7 @@ export default function App() {
           <Route path="/quiz-bien-vieillir" element={<BienVieillirShowcase />} />
           <Route path="/conseils-bien-vieillir" element={<ConseilsArchive />} />
           <Route path="/conseils-bien-vieillir/:dateKey" element={<ConseilsArchive />} />
-          {["livre-de-vie", "mots-fleches", "charades", "atelier"].map((g) => (
+          {["livre-de-vie", "mots-fleches", "mots-meles", "charades", "atelier"].map((g) => (
             <Route key={g} path={`/decouvrir/${g}`} element={<GameShowcase game={g} />} />
           ))}
           <Route path="/decouvrir/:categoryId" element={<ThemeShowcase />} />

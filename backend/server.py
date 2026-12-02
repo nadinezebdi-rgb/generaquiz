@@ -161,6 +161,8 @@ api.include_router(site_settings_router.router)
 api.include_router(gifts_router.router)
 api.include_router(family_router.router)
 from routers import advent as advent_router  # noqa: E402
+from routers import sitemap as sitemap_router  # noqa: E402
+api.include_router(sitemap_router.router)
 api.include_router(advent_router.router)
 api.include_router(bien_vieillir_router.router)
 app.include_router(api)

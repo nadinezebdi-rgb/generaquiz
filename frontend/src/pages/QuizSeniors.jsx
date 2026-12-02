@@ -67,6 +67,24 @@ export default function QuizSeniors() {
           ))}
         </section>
 
+        <section className="mt-16 grid md:grid-cols-2 gap-8 text-lg text-navy/85" data-testid="quiz-seniors-howto">
+          <div>
+            <h2 className="font-display text-3xl font-extrabold text-navy">Pour qui sont ces quiz ?</h2>
+            <p className="mt-3">Pour les personnes âgées qui aiment se souvenir, chercher, apprendre et partager. Pour les familles qui veulent jouer avec leurs parents ou grands-parents, même à distance. Et pour les animateurs de clubs, de résidences seniors et d&apos;EHPAD qui cherchent une activité simple et conviviale.</p>
+            <p className="mt-3">Les questions parlent d&apos;une époque : la radio, les premières télévisions, les vacances en 4L, les chansons de Piaf ou de Brel. Elles sont faciles à lire et ne demandent aucune connaissance particulière.</p>
+          </div>
+          <div>
+            <h2 className="font-display text-3xl font-extrabold text-navy">Comment on joue ?</h2>
+            <ol className="mt-3 space-y-2 list-decimal pl-6">
+              <li>Ouvrez le Quiz du Jour, sans inscription.</li>
+              <li>Lisez la question en grand et touchez l&apos;une des quatre réponses.</li>
+              <li>La bonne réponse s&apos;affiche avec une petite explication pour en parler ensemble.</li>
+              <li>Créez un compte gratuit pour jouer à d&apos;autres thèmes et suivre vos progrès.</li>
+            </ol>
+            <p className="mt-3">Autres exemples : « Quel objet servait à moudre le café à la maison ? » (le moulin à café) · « Dans quel film Jean Gabin dit-il « T&apos;as d&apos;beaux yeux, tu sais » ? » (Le Quai des brumes).</p>
+          </div>
+        </section>
+
         <section className="mt-16">
           <h2 className="font-display text-3xl font-extrabold">Les thèmes préférés des seniors</h2>
           <div className="mt-6 flex flex-wrap gap-3">
