@@ -194,7 +194,7 @@ export default function EarnCredits() {
             <li>Plafond : <strong>5 crédits par jour</strong> via la publicité.</li>
             <li>Les crédits servent à débloquer des indices, sauver une série ou des questions bonus.</li>
             <li>Pas envie de pubs ?{" "}
-              <Link to="/app/pricing" className="text-terracotta font-bold hover:underline inline-flex items-center gap-1">
+              <Link to="/tarifs" className="text-terracotta font-bold hover:underline inline-flex items-center gap-1">
                 <Crown className="w-3.5 h-3.5" /> Passer Premium <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </li>
@@ -219,7 +219,7 @@ function HouseAd() {
         Passez Premium pour des quiz illimités, accès aux 9 univers et défis famille sans pub.
       </p>
       <Link
-        to="/app/pricing"
+        to="/tarifs"
         className="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-bold px-5 py-3 rounded-full shadow-warm"
       >
         <Crown className="w-4 h-4" /> Découvrir Premium

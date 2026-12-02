@@ -2000,3 +2000,28 @@ Les routes `/bulk/*` étaient interceptées par `/{qid}/approve|flag|apply-corre
 
 ## 2026-11-27 — Énigme du soir par e-mail
 - Opt-in `users.riddle_email_optin` (Mon compte, désactivé par défaut) via PUT /api/enigme/email-pref. Job `evening_riddle_email` 18:00 Paris (marqueur riddle_email_sent_for = date). E-mail : énigme + indice + bouton « Voir la réponse » → page publique GET /api/enigme/{date}/reponse (jamais pour une date future) ; désinscription en un clic GET /api/enigme/desinscription?u=&s= (HMAC).
+
+## 2026-11-27 — Offre de Noël séparée des tarifs annuels
+- Tarifs toute l année : Solo 6,90/mois ou 69/an, Famille 9,90/mois ou 99/an (abonnements renouvelables)
+- Offre de Noël (jusqu au 31/12/2026) : carte 12 mois Solo 49 / Famille 79, paiement unique Stripe mode=payment, sans renouvellement, section bordeaux distincte (landing + /app/pricing)
+- Achat bloqué si abonnement auto-renouvelé actif ; prolonge le temps premium restant
+- Tests : iteration_60 + tests/test_iteration60_noel_one_time.py (31 passed)
+
+## 2026-11-27 — Livre de Vie : visuels de l affiche
+- Page /app/livre : section LivreHero (titre « un trésor à transmettre », Suzanne et Pierre, couverture au prénom, 3 étapes) — components/livre/LivreHero.jsx
+- PDF : couverture pleine page illustrée avec le nom dans le ruban (_draw_cover dans routers/livre.py)
+- Illustrations neuves dans backend/static/livre_brand/
+- 2026-11-27 : illustration chapitre « Mes origines » + affiche A4 imprimable (GET /api/livre/affiche.pdf, livre_poster.py, bouton dans LivreHero) ; publication lancée
+- 2026-11-27 : section Offrir retirée de /app/pricing ; carte Noël (image) + lien « Offrir à un proche » ; Famille = 1 bénéficiaire + 2 proches pour les nouveaux achats (MAX_PROCHES=2, anciens abonnés conservent leur capacité) ; CGV mises à jour
+- 2026-11-27 : affiche au prénom (GET /api/livre/affiche.pdf?prenom=, champ dans LivreHero) ; e-mail J-30 fin de carte de Noël (send_noel_expiry_reminders, appelé par le job quotidien 10:15)
+- 2026-11-27 : kit pub quotidien (backend/make_daily_ads.py + make_daily_story_videos.py, DAYS par date), sorties dans static/marketing/<date>/, téléchargement forcé via /api/telecharger/marketing/<date>/<fichier> ; jours 27→30/11 générés
+- 2026-11-30 : webhook Stripe principal vérifie la signature (stripe.Webhook.construct_event + STRIPE_WEBHOOK_SECRET), activate_from_session exige session complete+paid, metadata et montant ; cartes Noël exclues du rappel J-7 (rappel unique J-30) ; affiche : message clair caractères non supportés + limite 20/h/IP ; tests/test_iteration61_webhook_security.py
+- 2026-11-30 : e-mail fin de carte de Noël avec « Votre année » (quiz joués, pages écrites, catégorie préférée — year_memories) ; STRIPE_WEBHOOK_SECRET demandé (endpoint https://generaquiz.fr/api/webhook/stripe, events checkout.session.completed + async_payment_succeeded)
+- 2026-11-30 : make_story_music.py — musique musette instrumentale générée via fal.ai (fal-ai/elevenlabs/music, clé universelle) + tic-tac/carillon, sortie story-anime-musique.mp4 par jour
+- 2026-11-30 : décorations de Noël sur la page d accueil (guirlande lumineuse, houx, neige — components/christmas/ChristmasDecor.jsx, actives jusqu au 31/12) + section vidéo « Le grand calendrier de l Avent » (vidéo publique, son activable)
+- 2026-11-30 : calendrier de l Avent cliquable (config/advent.js 24 défis + surprises, AdventCalendar.jsx, cases verrouillées avant leur jour heure de Paris, progression localStorage) ; carte de Noël sur fond bleu nuit avec guirlande et neige (Offer.jsx)
+- 2026-11-30 : palmarès de l Avent — routers/advent.py (state/answer/leaderboard, réponses côté serveur advent_data.py, 1 réponse/compte/jour, points le jour même seulement, par espace famille), tirage run_advent_draw le 24/12 21h05 (ex æquo au sort, 1er carte Famille, 2e-3e Solo, codes gift_codes source advent_2026 + e-mail), AdventLeaderboard.jsx, page /reglement-avent ; tests/test_iteration62_advent.py
+- 2026-11-30 : rappel du matin Avent (advent_email_optin, interrupteur sous le calendrier, e-mail 8h avec la question du jour + lien /#calendrier, désinscription signée) ; visuel gagnants (advent_winners_visual.py, GET /api/advent/admin/gagnants.png?format=carre|story, boutons admin dans le palmarès après le tirage) ; publication lancée
+- 2026-11-30 : annonce Avent du 1er décembre (make_advent_announce.py → static/marketing/2026-12-01 : carré, story, story animée musique)
+- 2026-12-02 : SEO — page publique /tarifs (Pricing + useSeo + JSON-LD Product, /app/pricing redirige vers /tarifs, tous les liens et e-mails mis à jour) ; canonical sans paramètres sur toutes les pages + noindex sur /register, /login, /app/*… (useRouteSeo) ; page /quiz-personnes-agees (FAQ JSON-LD) ; pages /decouvrir/livre-de-vie, mots-fleches, charades, atelier (GameShowcase) ; liens footer, robots.txt, sitemap
+- 2026-12-02 : SEO lot 2 — sitemap dynamique /api/sitemap.xml (lastmod, articles, sans register/login, sans doublon) + sitemap.xml index ; prérendu de toutes les pages publiques (publicSeo.json + prerender-seo.js : title, description, canonical, OG, H1 et texte de repli ; accueil laissé générique car index.html sert de repli SPA) ; image og-generaquiz.png ; JSON-LD Organization/WebSite + description accueil 150 car. ; liens accueil vers /decouvrir/* ; page /decouvrir/mots-meles ; H1 des articles = titre ; contenus mots fléchés et quiz personnes âgées enrichis

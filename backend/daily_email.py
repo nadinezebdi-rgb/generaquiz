@@ -231,7 +231,7 @@ def _build_expiration_email_html(name: str, expires_label: str, pricing_url: str
 async def _send_expiration_one(user: dict, expires_at: datetime) -> bool:
     name = user.get("name") or user.get("email", "").split("@")[0]
     expires_label = expires_at.astimezone(PARIS_TZ).strftime("%d %B %Y")
-    pricing_url = f"{FRONTEND_URL}/app/pricing"
+    pricing_url = f"{FRONTEND_URL}/tarifs"
     html = _build_expiration_email_html(name, expires_label, pricing_url)
     try:
         await asyncio.to_thread(resend.Emails.send, {
@@ -271,6 +271,7 @@ async def send_expiration_emails() -> dict:
     cursor = db.users.find({
         "plan": "premium",
         "plan_auto_renew": {"$ne": True},
+        "plan_package_id": {"$nin": ["solo_yearly_noel", "famille_v2_yearly_noel"]},  # rappel unique J-30 dédié
         "plan_expires_at": {"$gte": window_start_iso, "$lt": window_end_iso},
     })
     async for user in cursor:

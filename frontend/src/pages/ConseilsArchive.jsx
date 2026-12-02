@@ -38,7 +38,7 @@ const TipArticle = ({ tip, featured }) => (
     <div className="text-xs text-navy/60 mb-1">
       <time dateTime={tip.date_key}>{fmtTipDate(tip.date_key)}</time> · {tip.theme}
     </div>
-    <h2 className={`font-display font-extrabold text-navy mb-2 ${featured ? "text-2xl md:text-3xl" : "text-xl"}`}>
+    <h2 className={`font-display font-extrabold text-navy mb-2 ${featured ? "sr-only" : "text-xl"}`}>
       {featured ? tip.title : <Link to={`/conseils-bien-vieillir/${tip.date_key}`} className="hover:text-[#6A994E] transition-colors">{tip.title}</Link>}
     </h2>
     <p className="text-navy/80 leading-relaxed mb-2">{tip.text}</p>
@@ -117,7 +117,14 @@ export default function ConseilsArchive() {
             <span className="inline-flex items-center gap-1 bg-[#6A994E] text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full mb-2">
               <Lightbulb className="w-3 h-3" /> Bien vieillir
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-navy leading-tight">Les conseils de Lucette</h1>
+            {featured ? (
+              <>
+                <p className="font-bold text-[#6A994E]">Le conseil de Lucette</p>
+                <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-navy leading-tight" data-testid="conseil-h1">{featured.title}</h1>
+              </>
+            ) : (
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-navy leading-tight">Les conseils de Lucette</h1>
+            )}
           </div>
         </div>
         <p className="text-base md:text-lg text-navy/80 mb-6 max-w-2xl">

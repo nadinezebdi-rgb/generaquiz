@@ -98,8 +98,23 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   animation-play-state: paused;
 }
 
+/* Décorations de Noël (inspirées de la carte cadeau) */
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px 2px currentColor; }
+  50% { opacity: 0.45; box-shadow: 0 0 2px 0 currentColor; }
+}
+.xmas-bulb { animation: xmas-twinkle 1.8s ease-in-out infinite; }
+.xmas-bulb::before { content: ""; position: absolute; top: -3px; left: 2px; width: 6px; height: 4px; border-radius: 1px; background: #8a7a5c; }
+@keyframes xmas-fall {
+  from { transform: translate3d(0, -10px, 0); }
+  to { transform: translate3d(24px, 110vh, 0); }
+}
+.xmas-flake { animation-name: xmas-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .christmas-marquee-track { animation: none; }
+  .xmas-bulb { animation: none; }
+  .xmas-flake { display: none; }
 }
 
 /* Float animation for mascots */

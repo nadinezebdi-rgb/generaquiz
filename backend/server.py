@@ -13,7 +13,7 @@ from bson import ObjectId
 import asyncio
 import re
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 
@@ -160,6 +160,10 @@ api.include_router(testimonials_router.router)
 api.include_router(site_settings_router.router)
 api.include_router(gifts_router.router)
 api.include_router(family_router.router)
+from routers import advent as advent_router  # noqa: E402
+from routers import sitemap as sitemap_router  # noqa: E402
+api.include_router(sitemap_router.router)
+api.include_router(advent_router.router)
 api.include_router(bien_vieillir_router.router)
 app.include_router(api)
 
@@ -176,6 +180,19 @@ app.add_middleware(
 STATIC_DIR = ROOT_DIR / "static"
 STATIC_DIR.mkdir(exist_ok=True)
 (STATIC_DIR / "mascots").mkdir(exist_ok=True)
+
+
+@app.get("/api/telecharger/marketing/{day}/{name}")
+async def download_marketing(day: str, name: str):
+    """Force le téléchargement d'un visuel/vidéo marketing (au lieu de l'ouvrir dans le navigateur)."""
+    from fastapi.responses import FileResponse
+    base = (STATIC_DIR / "marketing").resolve()
+    path = (base / day / name).resolve()
+    if base not in path.parents or not path.is_file():
+        raise HTTPException(status_code=404, detail="Fichier introuvable")
+    return FileResponse(path, filename=f"generaquiz-{day}-{name}")
+
+
 app.mount("/api/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
@@ -254,6 +271,7 @@ async def startup():
     await _safe_index(db.challenges, [("creator_user_id", 1), ("created_at", -1)])
     await _safe_index(db.promo_codes, "code", unique=True)
     await gifts_router.ensure_gift_indexes()
+    await advent_router.ensure_advent_indexes()
     await _safe_index(db.family_proches, "token", unique=True)
     await _safe_index(db.family_proches, [("owner_id", 1), ("status", 1)])
 

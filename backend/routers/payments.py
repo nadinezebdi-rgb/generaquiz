@@ -5,9 +5,6 @@ from datetime import datetime, timezone
 import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from emergentintegrations.payments.stripe.checkout import (
-    StripeCheckout, CheckoutSessionRequest, CheckoutSessionResponse, CheckoutStatusResponse,
-)
 
 from core import (
     db, logger, STRIPE_API_KEY, STRIPE_WEBHOOK_SECRET, PACKAGES, get_current_user, CheckoutCreate,
@@ -35,7 +32,11 @@ async def create_checkout(body: CheckoutCreate, user: dict = Depends(get_current
     from subscription import check_package_sellable, create_checkout_session
     pkg = check_package_sellable(body.package_id)
     if not body.accept_terms:
-        raise HTTPException(status_code=400, detail="Merci d'accepter les conditions et le renouvellement avant de payer")
+        raise HTTPException(status_code=400, detail="Merci d'accepter les conditions de vente avant de payer")
+    if pkg.get("promo") and user.get("plan_auto_renew") and not user.get("plan_cancel_at_period_end"):
+        raise HTTPException(status_code=409, detail=(
+            "Vous avez déjà un abonnement en cours. Résiliez-le d'abord dans Mon compte → Abonnement : "
+            "la carte de Noël prendra le relais à la fin de votre période payée."))
     try:
         session = await asyncio.to_thread(create_checkout_session, pkg, body.package_id, user, body.origin_url.rstrip("/"))
     except Exception as e:
@@ -44,7 +45,8 @@ async def create_checkout(body: CheckoutCreate, user: dict = Depends(get_current
     await db.payment_transactions.insert_one({
         "session_id": session["id"], "user_id": str(user["_id"]),
         "user_email": user["email"], "package_id": body.package_id,
-        "amount": float(pkg["amount"]), "currency": pkg["currency"], "mode": "subscription",
+        "amount": float(pkg["amount"]), "currency": pkg["currency"],
+        "mode": "payment" if pkg.get("promo") else "subscription",
         "metadata": {"package_id": body.package_id, "accepted_terms_at": datetime.now(timezone.utc).isoformat()},
         "payment_status": "initiated", "status": "open",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -100,24 +102,21 @@ async def stripe_webhook(request: Request):
 
     if not STRIPE_WEBHOOK_SECRET:
         raise HTTPException(status_code=400, detail="Signature Stripe invalide")
-    host_url = str(request.base_url)
-    webhook_url = f"{host_url.rstrip('/')}/api/webhook/stripe"
-    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-    try:
-        evt = await stripe_checkout.handle_webhook(body, sig)
-    except Exception as e:
-        logger.error(f"Stripe webhook error: {e}")
-        return {"ok": False}
-    if evt.payment_status == "paid":
-        tx = await db.payment_transactions.find_one({"session_id": evt.session_id})
-        if tx and tx.get("gift"):
-            from routers.gifts import fulfill_gift_transaction, _confirm_gift_order
-            confirmed = await _confirm_gift_order(tx)
-            if confirmed:
-                await fulfill_gift_transaction(confirmed)
-            await db.payment_transactions.update_one({"session_id": evt.session_id},
-                                                      {"$set": {"payment_status": "paid", "status": "complete"}})
-        elif tx and tx["payment_status"] != "paid":
-            from subscription import activate_from_session
-            await activate_from_session(evt.session_id)
+    try:  # signature Stripe obligatoire : un avis non signé ou falsifié est refusé
+        event = stripe.Webhook.construct_event(body, sig, STRIPE_WEBHOOK_SECRET)
+    except Exception:
+        logger.warning("[webhook] signature Stripe invalide, avis refusé")
+        raise HTTPException(status_code=400, detail="Signature Stripe invalide")
+    if event.get("type") not in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+        return {"ok": True}
+    session_id = ((event.get("data") or {}).get("object") or {}).get("id")
+    tx = await db.payment_transactions.find_one({"session_id": session_id}) if session_id else None
+    if tx and tx.get("gift"):
+        from routers.gifts import fulfill_gift_transaction, _confirm_gift_order
+        confirmed = await _confirm_gift_order(tx)  # relit la session chez Stripe
+        if confirmed:
+            await fulfill_gift_transaction(confirmed)
+    elif tx and tx["payment_status"] != "paid":
+        from subscription import activate_from_session
+        await activate_from_session(session_id)  # relit la session chez Stripe et exige « payé »
     return {"ok": True}

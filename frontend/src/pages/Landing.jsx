@@ -21,7 +21,8 @@ import { BLOCK_DEMO_QUESTION } from "@/lib/demoQuestions";
 import TestimonialsSection from "@/components/TestimonialsSection";
 import { api, BACKEND_URL } from "@/lib/api";
 import { PLANS, fmt, isChristmasPromo } from "@/config/pricing";
-import { PeriodToggle, PromoHeader, PlanPrice } from "@/components/pricing/Offer";
+import { ChristmasGarland, HeroHolly, AdventVideo } from "@/components/christmas/ChristmasDecor";
+import { PeriodToggle, PromoHeader, PlanPrice, ChristmasOffer } from "@/components/pricing/Offer";
 import { useGiftOffers } from "@/lib/gifts";
 
 const ICON_MAP = { tv: Film, music: Music, film: Film, phone: Phone, landmark: Landmark, utensils: Utensils, sparkles: Sparkles, book: Book, heart: HeartPulse, map: MapIcon };
@@ -32,8 +33,7 @@ export default function Landing() {
   const [testimonials, setTestimonials] = useState([]);
   const giftOffers = useGiftOffers();
   const [period, setPeriod] = useState("yearly");
-  const promo = false; // tarifs normaux sur la landing ; la promo de Noël a sa page /offre-noel
-  const christmas = isChristmasPromo();
+  const promo = isChristmasPromo();
   const christmasFamily = giftOffers?.offers?.find((offer) => offer.id === "famille");
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function Landing() {
           <div className="christmas-marquee-track inline-flex min-w-max items-center whitespace-nowrap font-display text-lg font-bold sm:text-xl" aria-hidden="true">
             {[0, 1].map((copy) => (
               <span key={copy} className="px-6 sm:px-10">
-                ✦ Offre de Noël · {fmt(christmasFamily?.price || 69, { integer: true })} · 1 bénéficiaire + 2 proches pour jouer au quiz pendant 1 an · Carte personnalisée femme ou homme · Jusqu&apos;au 24 décembre · Découvrir <span aria-hidden="true">→</span>
+                ✦ Offre de Noël · {fmt(christmasFamily?.price || 69, { integer: true })} · Possibilité de jouer avec 3 membres au quiz pendant 1 an · Carte personnalisée femme ou homme · Jusqu&apos;au 24 décembre · Découvrir <span aria-hidden="true">→</span>
               </span>
             ))}
           </div>
@@ -72,6 +72,8 @@ export default function Landing() {
 
       {/* ============ HERO ============ */}
       <section className="relative overflow-hidden">
+        {promo && <ChristmasGarland count={34} />}
+        {promo && <HeroHolly />}
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-mustard/30 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-terracotta/20 blur-3xl pointer-events-none" />
 
@@ -154,6 +156,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {promo && <AdventVideo />}
 
       {/* ============ TESTIMONIALS ============ */}
       <TestimonialsSection items={testimonials} />
@@ -271,26 +275,21 @@ export default function Landing() {
             <PromoHeader promo={promo} testPrefix="landing" />
           </div>
 
-          <PeriodToggle period={period} setPeriod={setPeriod} promo={promo} testPrefix="landing" />
+          <PeriodToggle period={period} setPeriod={setPeriod} testPrefix="landing" />
 
-          <div className="grid md:grid-cols-3 gap-5 mb-6 max-w-5xl mx-auto">
-            {PLANS.map((p) => <LandingPlanCard key={p.id} plan={p} period={period} promo={promo} />)}
+          <div className="grid md:grid-cols-3 gap-5 mb-10 max-w-5xl mx-auto">
+            {PLANS.map((p) => <LandingPlanCard key={p.id} plan={p} period={period} />)}
           </div>
 
-          {christmas && (
-            <p className="text-center text-base font-bold text-navy mb-6" data-testid="landing-promo-note">
-              🎄 Super promo de Noël : Solo à 49 € et Famille à 79 € pour 12 mois, jusqu&apos;au 31 décembre 2026.{" "}
-              <Link to="/offre-noel" className="text-terracotta underline" data-testid="landing-noel-link">Voir l&apos;offre de Noël</Link>
-            </p>
-          )}
+          {promo && <ChristmasOffer testPrefix="landing" />}
 
           <div className="text-center mb-14">
             <Link
-              to="/app/pricing"
+              to="/tarifs"
               data-testid="landing-see-all-pricing"
               className="inline-flex items-center gap-2 bg-navy text-cream font-bold px-6 py-3 rounded-full hover:bg-navy-dark transition text-center"
             >
-              Voir tous les tarifs, cadeaux & livre imprimé <ArrowRight className="w-4 h-4 shrink-0" />
+              {promo ? "Offrir GénéraQuiz pour Noël, voir tous les tarifs et le livre imprimé" : "Voir tous les tarifs, cadeaux & livre imprimé"} <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>
 
@@ -305,7 +304,7 @@ export default function Landing() {
   );
 }
 
-function LandingPlanCard({ plan, period, promo }) {
+function LandingPlanCard({ plan, period }) {
   const featured = Boolean(plan.badge);
   return (
     <div
@@ -319,7 +318,7 @@ function LandingPlanCard({ plan, period, promo }) {
       )}
       <h3 className="font-display text-2xl font-extrabold text-navy mb-1">{plan.nom}</h3>
       <p className="text-sm text-navy/60 mb-4">{plan.tagline}</p>
-      <PlanPrice plan={plan} period={period} promo={promo} />
+      <PlanPrice plan={plan} period={period} />
       <p className="text-xs text-navy/60 mb-3 uppercase tracking-wider font-bold">{plan.acces}</p>
       <ul className="space-y-2 mb-5 flex-1">
         {plan.features.slice(0, 4).map((f) => (
@@ -330,7 +329,7 @@ function LandingPlanCard({ plan, period, promo }) {
         ))}
       </ul>
       <Link
-        to={plan.ctaTo || `/app/pricing?periode=${period}`}
+        to={plan.ctaTo || `/tarifs?periode=${period}`}
         data-testid={`landing-plan-cta-${plan.id}`}
         className={`w-full inline-flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-full transition-colors min-h-[52px] ${featured ? "bg-terracotta text-white hover:bg-terracotta-dark" : "bg-navy text-cream hover:bg-navy-dark"}`}
       >

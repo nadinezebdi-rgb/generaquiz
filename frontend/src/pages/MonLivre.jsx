@@ -6,6 +6,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RewriteAssistantModal from "@/components/RewriteAssistantModal";
 import FeuilleterModal from "@/components/FeuilleterModal";
+import { LivreHero } from "@/components/livre/LivreHero";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   BookOpen, ArrowLeft, Mic, MicOff, Pen, Users, Camera,
   Send, Loader2, Sparkles, Inbox, Heart, X, ChevronRight,
@@ -32,6 +34,7 @@ export default function MonLivre() {
   const [openPrompt, setOpenPrompt] = useState(null);   // {chapter_id, prompt_id, prompt_text}
   const [rewriteEntry, setRewriteEntry] = useState(null); // entry being rewritten by AI
   const [feuilleterOpen, setFeuilleterOpen] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => { refresh(); }, []);
 
@@ -138,6 +141,8 @@ export default function MonLivre() {
             </button>
           </div>
         </header>
+
+        {tab === "livre" && <LivreHero name={(user?.name || "").split(" ")[0] || "Vous"} />}
 
         <div className="mb-6 flex gap-2 border-b-2 border-cream-dark" data-testid="livre-tabs">
           <TabBtn active={tab === "livre"} onClick={() => setTab("livre")} testid="livre-tab-livre">

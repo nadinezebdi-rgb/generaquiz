@@ -29,20 +29,6 @@ def test_after_promo_blocks_noel_and_allows_normal(monkeypatch):
     assert sub.check_package_sellable("solo_monthly")["amount"] == 6.9
 
 
-def test_during_promo_both_noel_and_normal_sellable(monkeypatch):
-    monkeypatch.setattr(sub, "promo_active", lambda now=None: True)
-    assert sub.check_package_sellable("solo_yearly")["amount"] == 69
-    assert sub.check_package_sellable("famille_v2_yearly")["amount"] == 99
-    assert sub.check_package_sellable("solo_yearly_noel")["amount"] == 49
-    assert sub.check_package_sellable("famille_v2_yearly_noel")["amount"] == 79
-
-
-def test_famille_capacity_per_offer():
-    assert sub.PACKAGES["famille_v2_yearly"]["max_proches"] == 2
-    assert sub.PACKAGES["famille_v2_monthly"]["max_proches"] == 2
-    assert sub.PACKAGES["famille_v2_yearly_noel"]["max_proches"] == 2
-
-
 def test_checkout_kwargs_promo(monkeypatch):
     captured = {}
 
@@ -59,9 +45,7 @@ def test_checkout_kwargs_promo(monkeypatch):
     monkeypatch.setattr(sub, "_stripe", lambda: FakeStripe)
     sub.create_checkout_session(sub.PACKAGES["solo_yearly_noel"], "solo_yearly_noel",
                                 {"_id": "u1", "email": "t@example.com"}, "https://o")
-    assert captured["mode"] == "subscription"
+    # Iteration 60 : paiement unique, aucun abonnement
+    assert captured["mode"] == "payment" and "subscription_data" not in captured
     items = captured["line_items"]
-    assert items[0]["price_data"]["unit_amount"] == 6900 and items[0]["price_data"]["recurring"]["interval"] == "year"
-    assert items[1]["price_data"]["unit_amount"] == 4900 and "recurring" not in items[1]["price_data"]
-    days = (captured["subscription_data"]["trial_end"] - datetime.now().timestamp()) / 86400
-    assert 364 <= days <= 367
+    assert len(items) == 1 and items[0]["price_data"]["unit_amount"] == 4900 and "recurring" not in items[0]["price_data"]

@@ -1,0 +1,36 @@
+{
+  "summary": "Iteration 60: Christmas offer split from the year-round prices. Backend: 16/16 new pytest pass (summary for noel/yearly/monthly, checkout session mode persisted in payment_transactions, Stripe kwargs payment vs subscription, activate_from_session for a one-time package with Stripe retrieve + Resend mocked: premium, auto_renew False, renews_at None, expires = start + 1 year, idempotent, confirmation email says paiement unique / Aucun renouvellement, no cancel link). The old iteration56 tests were moved to the new model (18/18 pass). Frontend: landing #tarifs and /app/pricing show only 6,90/9,90 per month and 69/99 per year, badge '2 mois offerts', no promo pill and no 49/79 in the cards. The separate bordeaux Noël section shows 49 € / 79 € pour 12 mois with 'Paiement unique · sans renouvellement'. The recap dialog is right for Noël Solo/Famille (Payer 49 € / 79 €), Solo/Famille yearly (renewal 69/99 €/an, now sellable) and monthly. Paying opens Stripe Checkout (test mode) as a one-time 49,00 € 'Offre de Noël GénéraQuiz Solo — 12 mois' with no subscription. Logged-in /app/pricing?pkg=solo_yearly_noel opens the recap. The Account page with the one-time state shows 'Expire le 27 novembre 2027' and no cancel button. Mobile 390px: no overflow.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "subscription.activate_from_session (promo package)", "issue": "Nothing stops a user who already has an auto-renewing Stripe subscription (or remaining premium time, e.g. a gift or a monthly plan) from buying the Noël card. Activation then overwrites stripe_subscription_id=None, plan_auto_renew=False and plan_expires_at=now+1y. The old Stripe subscription keeps charging, but the user can no longer cancel it from Mon compte (no cancel button, sub id lost), and any remaining paid time is dropped. Fix: block it in check_package_sellable/create_checkout (or cancel the existing subscription at period end), and extend from max(now, current expiry).", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/checkout/session", "issue": "The error when accept_terms is missing says 'Merci d'accepter les conditions et le renouvellement', which is wrong for the one-time Noël card."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Landing Noël CTA when not logged in", "issue": "landing-noel-cta-* links to /app/pricing?pkg=solo_yearly_noel. If the visitor is anonymous, nothing happens there: no recap, no prompt, and pending_checkout_package is not saved in sessionStorage. If they then click 'Connexion', they land on /app/dashboard after login and the chosen package is lost. The recap only opens if they are already logged in, or if they click the Noël CTA again on /app/pricing (that path does keep pkg through /register). Fix: in Pricing.jsx, when urlPkg is set and !user, write it to sessionStorage and/or open the recap (the summary endpoint is public), or point the landing CTA to /register?next=/app/pricing&pkg=…", "affected_selectors": ["[data-testid='landing-noel-cta-solo']", "[data-testid='landing-noel-cta-famille']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iteration60_noel_one_time.py", "/app/backend/tests/test_iteration56_noel_subscription.py", "/app/backend/tests/test_iteration56_promo_deadline_unit.py", "/app/test_reports/pytest/pytest_it60.xml"],
+  "action_items": [
+    "HIGH: Prevent or handle buying the Noël card while an auto-renewing subscription or other premium time is active (Stripe sub keeps billing and can no longer be cancelled; remaining time is lost)",
+    "Persist ?pkg for anonymous visitors on /app/pricing (sessionStorage or open the recap right away) so the landing Noël CTA survives login",
+    "Make the accept_terms 400 message generic (not 'renouvellement') for one-time packages"
+  ],
+  "critical_code_review_comments": [
+    "create_checkout_session promo branch: mode=payment, single non-recurring line item, payment_intent_data metadata. Correct, and the Stripe page confirms 49,00 € one-time.",
+    "activate_from_session: one_time skips the subscription-id check and sets renews_at None / auto_renew False. Idempotent through an atomic claim (verified).",
+    "send_activation_email is also sent for promo packages ('Vos 12 mois ont commencé'). Fine, but it means 2 emails per purchase.",
+    "Webhook path for mode=payment goes through emergentintegrations handle_webhook. Not exercised (needs a signed event); the status-polling path covers activation."
+  ],
+  "updated_files": ["/app/backend/tests/test_iteration60_noel_one_time.py", "/app/backend/tests/test_iteration56_noel_subscription.py", "/app/backend/tests/test_iteration56_promo_deadline_unit.py"],
+  "success_rate": {"backend": "100% (16/16 new + 18/18 updated it56)", "frontend": "95% (one integration gap: anonymous landing CTA loses the package)"},
+  "seed_data_creation": "TEST users test_noel60_* (pytest, deleted via DELETE /api/auth/account; their initiated payment_transactions rows remain). The UI user test_ui60_a1@example.com was set to the one-time premium state in the DB to check the Account page, then deleted by _id together with its 4 payment_transactions. The unit activation test inserted and deleted its own user and transaction by id.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: export MONGO_URL/DB_NAME from backend/.env and REACT_APP_BACKEND_URL; pytest -p no:xdist tests/test_iteration60_noel_one_time.py. A real Stripe test payment was not completed: the hosted Checkout card fields and the Payer button are inside the js.stripe.com elements-inner-habanero iframe (fill inputs name=number/expiry/cvc/name/postalCode in that frame; the Payer button is not reachable via page.get_by_role). Activation was checked with a unit test that mocks Stripe."
+}

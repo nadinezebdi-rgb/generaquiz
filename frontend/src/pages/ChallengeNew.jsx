@@ -37,7 +37,7 @@ export default function ChallengeNew() {
           <Crown className="w-16 h-16 text-mustard mx-auto mb-4" strokeWidth={2} />
           <h1 className="font-display text-3xl font-extrabold text-navy mb-3">Réservé aux abonnés et à leur famille</h1>
           <p className="text-navy/70 text-lg mb-7">Le Défi Famille est inclus dans Solo et Famille, et ouvert gratuitement aux proches invités dans un espace famille.</p>
-          <Link to="/app/pricing" className="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-bold px-6 py-4 rounded-full shadow-warm">
+          <Link to="/tarifs" className="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-bold px-6 py-4 rounded-full shadow-warm">
             Voir les tarifs
           </Link>
         </main>

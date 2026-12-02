@@ -17,7 +17,7 @@ const QUIZ_ACTIVITIES = [
     title: "Atelier Mémoire",
     desc: "Réminiscence guidée par thème — 5 questions, votre carnet privé.",
     icon: Brain,
-    href: "/app/atelier",
+    href: "/decouvrir/atelier",
     tag: { label: "En ligne", cls: "bg-[#3D9970]/20 text-[#2A7350]" },
   },
   {
@@ -25,7 +25,7 @@ const QUIZ_ACTIVITIES = [
     title: "Mon Livre de Vie",
     desc: `${LIVRE_CHAPTERS} chapitres, texte + audio + coop famille — votre histoire, à votre rythme.`,
     icon: BookOpen,
-    href: "/app/livre",
+    href: "/decouvrir/livre-de-vie",
     tag: { label: "En ligne", cls: "bg-[#3D9970]/20 text-[#2A7350]" },
   },
   {
@@ -48,7 +48,7 @@ const WORD_GAMES = [
     title: "Charades",
     desc: "Mon premier, mon deuxième… Charades classiques, +5 pts par bonne réponse.",
     icon: MessageCircle,
-    href: "/app/charades",
+    href: "/decouvrir/charades",
     tag: { label: "En ligne", cls: "bg-[#3D9970]/20 text-[#2A7350]" },
   },
   {
@@ -56,11 +56,11 @@ const WORD_GAMES = [
     title: "Mots Mêlés",
     desc: "Grilles thématiques générées chaque nuit par IA. Trouvez les mots cachés !",
     icon: Search,
-    href: "/app/mots-meles",
+    href: "/decouvrir/mots-meles",
     tag: { label: "Nouveau", cls: "bg-mustard text-navy" },
   },
   { key: "mots-croises", title: "Mots Fléchés", desc: "5 grilles faciles pour se mettre en jambes.", icon: PenLine,
-    href: "/app/mots-fleches", tag: { label: "Nouveau", cls: "bg-mustard text-navy" } },
+    href: "/decouvrir/mots-fleches", tag: { label: "Nouveau", cls: "bg-mustard text-navy" } },
 ];
 
 export default function PlatformSection() {

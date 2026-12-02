@@ -739,14 +739,9 @@ async def export_pdf(user: dict = Depends(get_current_user)) -> StreamingRespons
     styles.add(ParagraphStyle("EntryTxt", parent=styles["Normal"], fontSize=11, leading=17, spaceAfter=14))
 
     story: list = []
-    # === Couverture ===
-    story.append(Spacer(1, 6 * cm))
-    story.append(Paragraph("Mon Livre de Vie", styles["CoverTitle"]))
-    story.append(Paragraph(f"— {user.get('name') or user.get('email','').split('@')[0]} —", styles["CoverSub"]))
-    story.append(Spacer(1, 2 * cm))
-    story.append(Paragraph("<i>Mes souvenirs. Mon histoire.<br/>Pour ceux que j&apos;aime.</i>", styles["CoverSub"]))
-    story.append(Spacer(1, 3 * cm))
-    story.append(Paragraph(datetime.now().strftime("%B %Y").capitalize(), styles["CoverSub"]))
+    # === Couverture : dessinée directement sur la première page ===
+    cover_name = (user.get("name") or user.get("email", "").split("@")[0]).strip()
+    story.append(Spacer(1, 1))
     story.append(PageBreak())
 
     # === Chapitres ===
@@ -812,7 +807,7 @@ async def export_pdf(user: dict = Depends(get_current_user)) -> StreamingRespons
 
         story.append(PageBreak())
 
-    doc.build(story)
+    doc.build(story, onFirstPage=lambda c, d: _draw_cover(c, cover_name))
     buf.seek(0)
     filename = f"livre-de-vie-{datetime.now().strftime('%Y%m%d')}.pdf"
     return StreamingResponse(
@@ -871,6 +866,53 @@ async def memory_trigger(category_slug: str, user: dict = Depends(get_current_us
 # =============================================================================
 
 COVERS_DIR = Path(__file__).parent.parent / "static" / "livre_covers"
+BRAND_COVER = Path(__file__).parent.parent / "static" / "livre_brand" / "cover_pdf.jpg"
+
+
+def _draw_cover(c, name: str) -> None:
+    """Couverture pleine page : illustration du livre + titre + prénom dans le ruban."""
+    from reportlab.lib.colors import HexColor
+    from reportlab.lib.pagesizes import A4
+    w, h = A4
+    c.saveState()
+    c.setFillColor(HexColor("#16294A"))
+    c.rect(0, 0, w, h, stroke=0, fill=1)
+    img_w = h * 848 / 1264
+    c.drawImage(str(BRAND_COVER), (w - img_w) / 2, 0, width=img_w, height=h)
+    c.setFillColor(HexColor("#F6EBD3"))
+    c.setFont("Times-Bold", 58)
+    c.drawCentredString(w / 2, h - 165, "Mon livre")
+    c.drawCentredString(w / 2, h - 228, "de vie,")
+    c.setStrokeColor(HexColor("#D9A441"))
+    c.setLineWidth(1.2)
+    c.line(w / 2 - 90, h - 252, w / 2 + 90, h - 252)
+    size = 40
+    while size > 18 and c.stringWidth(name, "Times-BoldItalic", size) > 400:
+        size -= 2
+    band_w = max(260, c.stringWidth(name, "Times-BoldItalic", size) + 80)
+    c.setFillColor(HexColor("#9E2F2F"))
+    c.roundRect((w - band_w) / 2, h - 340, band_w, 66, 10, stroke=0, fill=1)
+    c.setFillColor(HexColor("#F7D58B"))
+    c.setFont("Times-BoldItalic", size)
+    c.drawCentredString(w / 2, h - 340 + (66 - size * 0.7) / 2, name)
+    c.setFillColor(HexColor("#F6EBD3"))
+    c.setFont("Times-Italic", 22)
+    c.drawCentredString(w / 2, 48, "Mes souvenirs, notre histoire.")
+    c.restoreState()
+
+
+@router.get("/affiche.pdf")
+async def poster(request: Request, prenom: str = "") -> StreamingResponse:
+    from livre_poster import poster_pdf
+    name = " ".join(prenom.split())[:24]
+    bad = sorted({ch for ch in name if ord(ch) > 255})
+    if bad:
+        raise HTTPException(status_code=400, detail=(
+            f"Le caractère {' '.join(bad[:3])} ne peut pas être imprimé sur l'affiche. "
+            "Utilisez les lettres de l'alphabet français (accents compris)."))
+    await rate_hit(f"poster:{client_ip(request)}", 20, 3600)
+    return StreamingResponse(io.BytesIO(poster_pdf(name or "Jean-Jacques")), media_type="application/pdf",
+                             headers={"Content-Disposition": 'attachment; filename="affiche-livre-de-vie-generaquiz.pdf"'})
 
 
 @router.get("/covers")

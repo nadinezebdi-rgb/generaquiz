@@ -11,21 +11,16 @@ const Value = ({ value, who }) => {
   );
 };
 
-const NUMBERS = { 2: "deux", 3: "trois", 4: "quatre" };
+const NOTE = "Les deux proches jouent gratuitement avec le bénéficiaire dans l'espace familial. Ils paient uniquement s'ils souhaitent leur propre accès complet à GénéraQuiz.";
 
-// `proches` : nombre d'invités (2 pour l'offre Famille et les cartes cadeau).
-export const FamilyAccessTable = ({ proches = 2 }) => {
-  const who = proches === 2 ? "Les 2 invités" : `Les ${proches} proches`;
-  const note = `Les ${NUMBERS[proches] || proches} ${proches === 2 ? "invités" : "proches"} jouent gratuitement avec le bénéficiaire dans l'espace familial. Ils paient uniquement s'ils souhaitent leur propre accès complet à GénéraQuiz.`;
-  return (
-
+export const FamilyAccessTable = () => (
   <div className="rounded-2xl border-2 border-cream-dark bg-white overflow-hidden" data-testid="family-access-table">
     <table className="w-full text-left hidden sm:table">
       <thead className="bg-cream">
         <tr className="text-xs uppercase tracking-wider text-navy/70">
           <th className="px-3 py-3 font-bold">Accès</th>
           <th className="px-3 py-3 font-bold">Bénéficiaire</th>
-          <th className="px-3 py-3 font-bold">{who}</th>
+          <th className="px-3 py-3 font-bold">Les 2 proches</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-cream-dark">
@@ -43,11 +38,10 @@ export const FamilyAccessTable = ({ proches = 2 }) => {
         <li key={row.label} className="p-4 grid gap-1.5">
           <span className="font-semibold text-navy">{row.label}</span>
           <Value value={row.owner} who="Bénéficiaire" />
-          <Value value={row.proches} who={who} />
+          <Value value={row.proches} who="Les 2 proches" />
         </li>
       ))}
     </ul>
-    <p className="px-3 py-3 text-xs text-navy/70 bg-cream/50">{note}</p>
+    <p className="px-3 py-3 text-xs text-navy/70 bg-cream/50">{NOTE}</p>
   </div>
-  );
-};
+);
